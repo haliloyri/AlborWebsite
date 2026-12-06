@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { DemoStories } from "./demo-stories-section";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import "./home.css";
+import { categories, dayPick, endPick, heroPicks, homeLocales } from "./home/data";
+import { EndCards } from "./home/end-cards";
+import { HeroCard } from "./home/hero-card";
+import { TopicIndex, Topics } from "./home/topics";
 import { homePath } from "./locale-paths";
 import { siteConfig } from "./site-config";
 import { localeLabels, locales, translations, type Locale } from "./translations";
 import { WaitlistForm } from "./waitlist-form";
 
-const categoryIcons = ["◌", "Φ", "◒", "⚑", "⌂", "✧", "♡", "◍", "✓", "↗"];
-const categoryTones = ["lilac", "violet", "gold", "blue", "sand", "sky", "teal", "orange", "green", "sage"];
-const featureImages = ["home", "story-detail", "library", "progress", "profile"] as const;
+const appScreens = ["onboarding", "home", "story-detail", "library", "progress"] as const;
+const two = (n: number) => String(n).padStart(2, "0");
+const delay = (i: number) => ({ "--i": i }) as CSSProperties;
 
-function Logo({ light = false }: { light?: boolean }) {
-  return (
-    <span className={`brand ${light ? "brand-light" : ""}`} aria-label="Albor">
-      <img className="brand-mark" src="/albor-brand-mark-v2.png" alt="" width="512" height="512" aria-hidden="true" />
-      <span className="brand-name">Albor</span>
-    </span>
-  );
+function Logo() {
+  return <><img src="/albor-brand-mark-v2.png" alt="" width="40" height="40" />Albor</>;
 }
 
 function StoreIcon({ store }: { store: "apple" | "google-play" }) {
@@ -57,195 +56,170 @@ function StoreBadges({ locale, inverse = false }: { locale: Locale; inverse?: bo
   );
 }
 
-function Phone({ src, alt, className = "", eager = false }: { src: string; alt: string; className?: string; eager?: boolean }) {
-  return <figure className={`phone ${className}`}><img src={src} alt={alt} loading={eager ? "eager" : "lazy"} /></figure>;
-}
-
 export default function Home({ initialLocale = siteConfig.defaultLocale }: { initialLocale?: Locale }) {
   const [locale] = useState<Locale>(initialLocale);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [activeFeature, setActiveFeature] = useState(0);
-  const [showSticky, setShowSticky] = useState(false);
+  const root = useRef<HTMLElement>(null);
   const copy = translations[locale];
-  const activeFeatureData = copy.features[activeFeature];
+  const { ui, categories: topics } = homeLocales[locale];
   const screens = siteConfig.screenshots[locale];
 
-  useEffect(() => {
-    const close = () => setMenuOpen(false);
-    window.addEventListener("resize", close);
-    return () => window.removeEventListener("resize", close);
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const download = document.getElementById("download");
-      const nearDownload = download ? download.getBoundingClientRect().top < window.innerHeight : false;
-      setShowSticky(window.scrollY > 640 && !nearDownload);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const storyAt = ([c, s]: readonly [number, number]) => {
+    const story = topics[c].stories[s];
+    const meta = categories[c].stories[s];
+    return { ...story, image: meta.image, alt: ui.cat.imageAlt.replace("{title}", story.title), category: topics[c].name, source: `${story.book} · ${meta.author}`, color: categories[c].color };
+  };
+  const heroStories = heroPicks.map((pick, index) => ({ ...storyAt(pick), question: ui.hero.questions[index] }));
+  const dayStory = storyAt(dayPick);
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  /* Kaydırınca beliren öğeler. Sınıf yalnız JS çalışınca eklenir; JS yoksa içerik görünür kalır. */
+  useEffect(() => {
+    const main = root.current;
+    if (!main) return;
+    main.classList.add("js");
+    const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add("shown"); reveal.unobserve(entry.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    main.querySelectorAll(".rv").forEach((element) => reveal.observe(element));
+    return () => reveal.disconnect();
+  }, []);
 
   const changeLocale = (next: Locale) => {
     if (next !== locale) window.location.assign(homePath(next));
   };
 
   return (
-    <main>
-      <header className="nav-wrap">
-        <a className="waitlist-banner" href="#download">
-          <span aria-hidden="true">✦</span>
-          {copy.download.button}
-          <b aria-hidden="true">→</b>
-        </a>
-        <nav className="nav container" aria-label={copy.nav.aria}>
-          <a href={`${homePath(locale)}#top`} className="logo-link"><Logo /></a>
-          <button className="menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>
-            <span /><span /><span className="sr-only">{copy.nav.menu}</span>
-          </button>
-          <div id="mobile-menu" className={`nav-links ${menuOpen ? "open" : ""}`}>
-            <a href="#how-it-works" onClick={() => setMenuOpen(false)}>{copy.nav.how}</a>
-            <a href="#features" onClick={() => setMenuOpen(false)}>{copy.nav.features}</a>
-            <a className="nav-highlight" href="#stories" onClick={() => setMenuOpen(false)}>{copy.nav.stories}</a>
-            <a href="#faq" onClick={() => setMenuOpen(false)}>{copy.nav.faq}</a>
-          </div>
-          <label className="language-select">
-            <span className="sr-only">{copy.nav.language}</span>
-            <span aria-hidden="true">◎</span>
-            <select value={locale} onChange={(event) => changeLocale(event.target.value as Locale)} aria-label={copy.nav.language}>
-              {locales.map((item) => <option value={item} key={item}>{localeLabels[item]} · {item.toUpperCase()}</option>)}
-            </select>
-          </label>
-          <a className="button button-small nav-cta" href="#download">{copy.nav.download} <span className="download-icon" aria-hidden="true"><span /></span></a>
+    <main className="home" ref={root} id="top">
+      <a className="strip" href="#download">{ui.strip.text} <u>{ui.strip.link}</u></a>
+
+      <header className="top wrap">
+        <a className="logo" href={`${homePath(locale)}#top`} aria-label="Albor"><Logo /></a>
+        <nav aria-label={copy.nav.aria}>
+          <a href="#topics">{ui.nav.topics}</a><a href="#cards">{ui.nav.cards}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a>
         </nav>
+        <select className="lang" value={locale} onChange={(event) => changeLocale(event.target.value as Locale)} aria-label={copy.nav.language}>
+          {locales.map((item) => <option value={item} key={item}>{localeLabels[item]}</option>)}
+        </select>
+        <a className="btn" href="#download">{ui.nav.cta}</a>
       </header>
 
-      <section className="hero" id="top">
-        <div className="hero-sun" aria-hidden="true" />
-        <div className="container hero-center">
-          <div className="eyebrow"><span>✦</span> {copy.hero.eyebrow}</div>
-          <h1>{copy.hero.titleStart}<br /><em>{copy.hero.titleEm}</em> {copy.hero.titleEnd}</h1>
-          <p>{copy.hero.body}</p>
-          <div className="hero-actions">
-            <a className="button button-sun" href="#download">{copy.hero.primary} <span className="download-icon" aria-hidden="true"><span /></span></a>
-            <a className="text-link" href="#how-it-works"><span className="play">▶</span> {copy.hero.secondary}</a>
-          </div>
-          <StoreBadges locale={locale} inverse />
+      <section className="hero wrap">
+        <div>
+          <p className="kicker">{ui.hero.kicker}</p>
+          <h1>{ui.hero.titleStart} <s>{ui.hero.struck}</s> <em>{ui.hero.em}</em> {ui.hero.titleEnd}</h1>
+          <p className="lead">{ui.hero.lead}</p>
+          <a className="btn" href="#download">{ui.hero.primary}</a><a className="more" href="#topics">{ui.hero.secondary}</a>
+          <p className="facts">{ui.hero.facts.map(([bold, text]) => <span key={bold + text}>{bold && <b>{bold} </b>}{text}</span>)}</p>
         </div>
-        <div className="hero-stage" aria-label={copy.hero.visualAria}>
-          <Phone src={screens["story-detail"]} alt={copy.imageAlt.story} className="stage-left" eager />
-          <Phone src={screens.home} alt={copy.imageAlt.home} className="stage-main" eager />
-          <Phone src={screens.progress} alt={copy.imageAlt.progress} className="stage-right" eager />
-          <div className="floating-note note-top"><span aria-hidden="true">✦</span><small>{copy.hero.reading}</small></div>
-          <div className="floating-note note-bottom"><i>✦</i><span><b>{copy.hero.conversation}</b><small>{copy.hero.conversationNote}</small></span></div>
-        </div>
-        <div className="hero-foot container"><span>{copy.hero.foot[0]}</span><i /><span>{copy.hero.foot[1]}</span><i /><span>{copy.hero.foot[2]}</span></div>
+        <HeroCard picks={heroStories} label={ui.hero.sampleLabel} aria={ui.hero.sampleAria} questionLabel={ui.hero.questionLabel} />
       </section>
 
-      <section className="value section-pad">
-        <div className="container">
-          <div className="section-intro split-intro">
-            <div><span className="section-number">01</span><p className="kicker">{copy.value.kicker}</p><h2>{copy.value.titleStart}<br /><em>{copy.value.titleEm}</em></h2></div>
-            <p>{copy.value.body}</p>
-          </div>
-          <div className="value-cards">
-            {copy.value.cards.map(([title, body], index) => <article className={index === 1 ? "featured" : ""} key={title}><span className="card-index">0{index + 1}</span><i className="value-icon">{["◴", "◎", "◇"][index]}</i><h3>{title}</h3><p>{body}</p></article>)}
+      <TopicIndex copy={topics} ui={ui.toc} />
+      <Topics copy={topics} ui={ui.cat} />
+      <EndCards ui={ui.end} sample={storyAt(endPick)} />
+
+      <section className="app" id="app">
+        <div className="wrap">
+          <header className="sh rv"><div><h2>{ui.app.title}</h2><p className="sub">{ui.app.sub}</p></div><span className="cnt">{ui.app.count}</span></header>
+          <div className="screens">
+            {ui.app.screens.map((screen, index) => (
+              <div className="ph rv" style={delay(index)} key={screen.title}>
+                <div className="fr"><img src={screens[appScreens[index]]} alt={screen.alt} loading="lazy" width="1206" height="2622" /></div>
+                <div className="hd"><i>{two(index + 1)}</i><b>{screen.title}</b></div>
+                <span>{screen.body}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="how section-pad" id="how-it-works">
-        <div className="container">
-          <div className="center-intro"><span className="eyebrow"><span>✦</span> {copy.how.eyebrow}</span><h2>{copy.how.titleStart}<br /><em>{copy.how.titleEm}</em></h2></div>
-          <div className="steps">
-            {copy.how.steps.map(([title, body], index) => {
-              const image = [screens.onboarding, screens["story-detail"], screens.home][index];
-              const alt = [copy.imageAlt.onboarding, copy.imageAlt.story, copy.imageAlt.home][index];
-              return <article className={`step ${index === 1 ? "lifted" : ""}`} key={title}><div className="step-number">{index + 1}</div><Phone src={image} alt={alt} /><h3>{title}</h3><p>{body}</p></article>;
-            })}
+      <section className="day" id="day" style={{ "--c": dayStory.color } as CSSProperties}>
+        <div className="wrap">
+          <header className="sh rv"><div><h2>{ui.day.title}</h2><p className="sub">{ui.day.sub}</p></div><span className="cnt">{ui.day.count}</span></header>
+          <div className="daygrid">
+            <article className="endstory rv">
+              <div className="lbl"><span>{ui.day.storyLabel}</span><span>{dayStory.category}</span></div>
+              <figure><img src={dayStory.image} alt={dayStory.alt} loading="lazy" width="1200" height="896" /></figure>
+              <p className="src">{dayStory.source}</p>
+              <h3>{dayStory.title}</h3>
+              <p className="oz">{dayStory.summary}</p>
+            </article>
+            <ol className="mom">
+              {ui.day.moments.map((moment, index) => (
+                <li className="rv" style={delay(index)} key={moment.time}>
+                  <time>{moment.time}</time>
+                  <div>
+                    <b>{moment.title}</b>
+                    <p>{moment.body}</p>
+                    {index === 1 && <p className="ders"><span>{ui.day.lessonLabel}</span>{dayStory.lesson}</p>}
+                    {index === 2 && <p className="say">{ui.day.said}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      <section className="features section-pad" id="features">
-        <div className="container">
-          <div className="section-intro feature-heading"><span className="section-number">02</span><p className="kicker">{copy.featuresHeading.kicker}</p><h2>{copy.featuresHeading.titleStart}<br /><em>{copy.featuresHeading.titleEm}</em></h2></div>
-          <div className="showcase">
-            <div className="showcase-tabs" role="tablist" aria-label={copy.featuresHeading.kicker}>
-              {copy.features.map((feature, index) => <button role="tab" id={`feature-tab-${index}`} aria-selected={activeFeature === index} aria-controls="feature-panel" tabIndex={activeFeature === index ? 0 : -1} className={activeFeature === index ? "active" : ""} key={feature.title} onClick={() => setActiveFeature(index)}><span>0{index + 1}</span>{feature.eyebrow}</button>)}
+      <section className="faq" id="faq">
+        <div className="wrap">
+          <header className="sh rv"><div><h2>{copy.faq.titleStart} <em>{copy.faq.titleEm}</em></h2><p className="sub">{copy.faq.body}</p></div><span className="cnt">{copy.faq.kicker}</span></header>
+          <div className="acc">
+            {copy.faq.items.map(([question, answer], index) => (
+              <div className={`qa ${openFaq === index ? "open" : ""}`} key={question}>
+                <button aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><i>{two(index + 1)}</i><span>{question}</span><b aria-hidden="true">+</b></button>
+                <div className="ans"><p>{answer}</p></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="comm" id="community">
+        <div className="wrap">
+          <div className="cbox rv">
+            <div>
+              <p className="lbl">{copy.community.eyebrow}</p>
+              <h2>{copy.community.titleStart} <em>{copy.community.titleEm}</em></h2>
+              <p>{copy.community.body}</p>
             </div>
-            <div className="showcase-panel" id="feature-panel" role="tabpanel" aria-labelledby={`feature-tab-${activeFeature}`}>
-              <div className="showcase-copy" key={`copy-${activeFeature}`}><h3>{activeFeatureData.title}</h3><p>{activeFeatureData.body}</p><span className="feature-note"><i>✓</i>{activeFeatureData.note}</span></div>
-              <div className="showcase-visual"><div className="feature-shape" /><Phone key={`phone-${activeFeature}`} src={screens[featureImages[activeFeature]]} alt={activeFeatureData.alt} /></div>
+            <div>
+              <a className="btn" href={siteConfig.communityUrl} target="_blank" rel="noreferrer">{copy.community.button} <span aria-hidden="true">↗</span></a>
+              <small>{copy.community.note}</small>
             </div>
           </div>
         </div>
       </section>
 
-      <DemoStories locale={locale} />
-
-      <section className="categories section-pad" id="categories">
-        <div className="container">
-          <div className="split-intro category-head"><div><span className="section-number">03</span><p className="kicker">{copy.category.kicker}</p><h2>{copy.category.titleStart} <em>{copy.category.titleEm}</em></h2></div><p>{copy.category.body}</p></div>
-          <ul className="category-cloud">
-            {copy.category.names.map((name, index) => <li className={`category-pill ${categoryTones[index]}`} key={name}><i aria-hidden="true">{categoryIcons[index]}</i>{name}</li>)}
-          </ul>
-        </div>
-      </section>
-
-      <section className="habit">
-        <div className="habit-orbit" />
-        <div className="container habit-grid">
-          <div className="habit-copy"><span className="eyebrow dark"><span>✦</span> {copy.habit.eyebrow}</span><h2>{copy.habit.titleStart} <em>{copy.habit.titleEm}</em></h2><p>{copy.habit.body}</p>
-            <div className="habit-stats"><div><strong>365</strong><span>{copy.habit.goal}</span></div><div><strong>1<small>{copy.habit.ideaUnit}</small></strong><span>{copy.habit.idea}</span></div><div><strong>∞</strong><span>{copy.habit.connection}</span></div></div>
-          </div>
-          <div className="habit-visual"><div className="streak-pill"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#c8531f" d="M12.5 2s.7 3.6-1.6 6.1C8.8 10.3 6 12.2 6 15.8 6 19.2 8.7 22 12 22s6-2.800 6-6.200c0-2.400-1.200-4.100-2.300-5.300-.2 1.300-.9 2.200-1.800 2.600.4-3.600-.5-8.200-1.400-11.100Z" /></svg><b>{copy.habit.streak}</b></div><Phone src={screens.progress} alt={copy.imageAlt.progress} /><div className="badge-card"><span>✦</span><div><b>{copy.habit.badge}</b><small>{copy.habit.badgeNote}</small></div></div></div>
-        </div>
-      </section>
-
-      <section className="community section-pad" id="community">
-        <div className="container community-card">
-          <div className="community-orbit community-orbit-one" /><div className="community-orbit community-orbit-two" />
-          <div className="community-copy">
-            <span className="eyebrow"><span>✦</span> {copy.community.eyebrow}</span>
-            <h2>{copy.community.titleStart}<br /><em>{copy.community.titleEm}</em></h2>
-            <p>{copy.community.body}</p>
-            <a className="button" href={siteConfig.communityUrl} target="_blank" rel="noreferrer">{copy.community.button} <span>↗</span></a>
-            <small>{copy.community.note}</small>
-          </div>
-          <div className="community-conversations" aria-hidden="true">
-            <article><span>01</span><div><b>✦</b><i /><i /></div></article>
-            <article><span>02</span><div><b>◌</b><i /><i /></div></article>
-            <article><span>03</span><div><b>◎</b><i /><i /></div></article>
+      <section className="join" id="download">
+        <div className="wrap">
+          <div className="jbox rv">
+            <img src="/albor-brand-mark-v2.png" alt="" width="132" height="132" />
+            <div>
+              <p className="lbl">{copy.download.eyebrow}</p>
+              <h2>{copy.download.titleStart} <em>{copy.download.titleEm}</em></h2>
+              <p>{copy.download.body}</p>
+              <WaitlistForm locale={locale} copy={copy.waitlist} />
+              <StoreBadges locale={locale} inverse />
+            </div>
           </div>
         </div>
-      </section>
-
-      <section className="faq section-pad" id="faq">
-        <div className="container faq-grid">
-          <div className="faq-intro"><span className="section-number">04</span><p className="kicker">{copy.faq.kicker}</p><h2>{copy.faq.titleStart}<br /><em>{copy.faq.titleEm}</em></h2><p>{copy.faq.body}</p><a href="#download" className="text-link">{copy.faq.ready} <span className="download-icon" aria-hidden="true"><span /></span></a></div>
-          <div className="accordion">
-            {copy.faq.items.map(([question, answer], index) => <div className={`faq-item ${openFaq === index ? "open" : ""}`} key={question}><button aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><span><i>{String(index + 1).padStart(2, "0")}</i>{question}</span><b aria-hidden="true">+</b></button><div className="faq-answer"><p>{answer}</p></div></div>)}
-          </div>
-        </div>
-      </section>
-
-      <section className="download" id="download">
-        <div className="download-spark spark-a">✦</div><div className="download-spark spark-b">✦</div>
-        <div className="container download-inner"><Logo light /><span className="eyebrow dark"><span>✦</span> {copy.download.eyebrow}</span><h2>{copy.download.titleStart}<br /><em>{copy.download.titleEm}</em></h2><p>{copy.download.body}</p><WaitlistForm locale={locale} copy={copy.waitlist} /><StoreBadges locale={locale} inverse /></div>
       </section>
 
       <footer>
-        <div className="container footer-grid"><div><Logo /><p>{copy.footer.description}</p></div><div className="footer-links"><a href="#how-it-works">{copy.nav.how}</a><a href="#features">{copy.nav.features}</a><a href="#categories">{copy.nav.categories}</a><a href="#community">{copy.nav.community}</a><a href="#faq">{copy.nav.faq}</a><a href="https://alborapp.com/privacy">{copy.legal.privacy}</a><a href="https://alborapp.com/terms">{copy.legal.terms}</a><a href="https://alborapp.com/refund">{copy.legal.refund}</a><a href="https://alborapp.com/support">{copy.legal.support}</a></div><div><p className="footer-label">{copy.footer.coming}</p><StoreBadges locale={locale} /></div></div>
-        <div className="container footer-bottom"><span>© {new Date().getFullYear()} Albor</span><span>{copy.footer.spark}</span></div>
+        <div className="wrap">
+          <div className="ft">
+            <div><a className="logo" href={`${homePath(locale)}#top`} aria-label="Albor"><Logo /></a><p className="tag">{ui.footer.tagline}</p><p className="lbl">{copy.footer.coming}</p><StoreBadges locale={locale} /></div>
+            <div><p className="lbl">{ui.footer.topics}</p><nav className="fcats" aria-label={ui.footer.topics}>{categories.map((category, index) => <a href={`#topic-${category.key}`} style={{ "--c": category.color } as CSSProperties} key={category.key}><i>{two(index + 1)}</i>{topics[index].name}</a>)}</nav></div>
+            <div><p className="lbl">{ui.footer.page}</p><nav aria-label={ui.footer.page}><a href="#cards">{ui.nav.cards}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a><a href="#community">{copy.nav.community}</a></nav></div>
+          </div>
+          <div className="fb"><span>© {new Date().getFullYear()} Albor</span><span className="legal"><a href="https://alborapp.com/privacy">{copy.legal.privacy}</a><a href="https://alborapp.com/terms">{copy.legal.terms}</a><a href="https://alborapp.com/refund">{copy.legal.refund}</a><a href="https://alborapp.com/support">{copy.legal.support}</a></span></div>
+        </div>
       </footer>
-      <a className={`sticky-cta ${showSticky ? "show" : ""}`} href="#download" tabIndex={showSticky ? 0 : -1} aria-hidden={!showSticky}>{copy.download.button} <b aria-hidden="true">→</b></a>
     </main>
   );
 }
