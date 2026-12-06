@@ -6,9 +6,10 @@ import { categories, dayPick, endPick, heroPicks, homeLocales } from "./home/dat
 import { EndCards } from "./home/end-cards";
 import { HeroCard } from "./home/hero-card";
 import { TopicIndex, Topics } from "./home/topics";
+import { LangSelect } from "./lang-select";
 import { homePath, localizedPath } from "./locale-paths";
 import { siteConfig } from "./site-config";
-import { localeLabels, locales, translations, type Locale } from "./translations";
+import { translations, type Locale } from "./translations";
 import { WaitlistForm } from "./waitlist-form";
 
 const appScreens = ["onboarding", "home", "story-detail", "library", "progress"] as const;
@@ -101,9 +102,7 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
         <nav aria-label={copy.nav.aria}>
           <a href="#topics">{ui.nav.topics}</a><a href="#cards">{ui.nav.cards}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a>
         </nav>
-        <select className="lang" value={locale} onChange={(event) => changeLocale(event.target.value as Locale)} aria-label={copy.nav.language}>
-          {locales.map((item) => <option value={item} key={item}>{localeLabels[item]}</option>)}
-        </select>
+        <LangSelect locale={locale} label={copy.nav.language} onChange={changeLocale} />
         <a className="btn" href="#download">{ui.nav.cta}</a>
       </header>
 

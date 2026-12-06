@@ -3,10 +3,11 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import "./home.css";
 import { homeLocales } from "./home/data";
+import { LangSelect } from "./lang-select";
 import { legalCopy, type LegalPageKind } from "./legal-copy";
 import { refundCopy } from "./refund/copy";
 import { homePath, localizedPath } from "./locale-paths";
-import { localeLabels, locales, translations, type Locale } from "./translations";
+import { translations, type Locale } from "./translations";
 
 const routes: Record<LegalPageKind, string> = {
   privacy: "/privacy",
@@ -38,9 +39,7 @@ export function LegalHeader({ locale, active, path }: { locale: Locale; active: 
           <a className={item === active ? "on" : ""} aria-current={item === active ? "page" : undefined} href={routeFor(item, locale)} key={item}>{copy.nav[item]}</a>
         ))}
       </nav>
-      <select className="lang" value={locale} onChange={(event) => changeLocale(event.target.value as Locale)} aria-label={copy.language}>
-        {locales.map((item) => <option value={item} key={item}>{localeLabels[item]}</option>)}
-      </select>
+      <LangSelect locale={locale} label={copy.language} onChange={changeLocale} />
       <a className="btn" href={`${homePath(locale)}#download`}>{homeLocales[locale].ui.nav.cta}</a>
     </header>
   );
