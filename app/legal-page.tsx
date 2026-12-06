@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import "./home.css";
 import { homeLocales } from "./home/data";
 import { legalCopy, type LegalPageKind } from "./legal-copy";
+import { refundCopy } from "./refund/copy";
 import { homePath, localizedPath } from "./locale-paths";
 import { localeLabels, locales, translations, type Locale } from "./translations";
 
@@ -22,11 +23,11 @@ function routeFor(kind: LegalPageKind, locale: Locale) {
   return localizedPath(routes[kind], locale);
 }
 
-/* Ana sayfanın üst çubuğu: logo, yasal sayfalar, dil seçici, "Listeye yazıl". Dil seçici yalnızca dile göre açılan sayfalarda görünür. */
-export function LegalHeader({ locale, active, kind }: { locale: Locale; active: LegalPageKind | "refund"; kind?: LegalPageKind }) {
+/* Ana sayfanın üst çubuğu: logo, yasal sayfalar, dil seçici, "Listeye yazıl". path: dil değişince gidilecek sayfanın kökü. */
+export function LegalHeader({ locale, active, path }: { locale: Locale; active: LegalPageKind | "refund"; path: string }) {
   const copy = legalCopy[locale];
   const changeLocale = (next: Locale) => {
-    if (kind && next !== locale) window.location.assign(routeFor(kind, next));
+    if (next !== locale) window.location.assign(localizedPath(path, next));
   };
 
   return (
@@ -37,11 +38,9 @@ export function LegalHeader({ locale, active, kind }: { locale: Locale; active: 
           <a className={item === active ? "on" : ""} aria-current={item === active ? "page" : undefined} href={routeFor(item, locale)} key={item}>{copy.nav[item]}</a>
         ))}
       </nav>
-      {kind && (
-        <select className="lang" value={locale} onChange={(event) => changeLocale(event.target.value as Locale)} aria-label={copy.language}>
-          {locales.map((item) => <option value={item} key={item}>{localeLabels[item]}</option>)}
-        </select>
-      )}
+      <select className="lang" value={locale} onChange={(event) => changeLocale(event.target.value as Locale)} aria-label={copy.language}>
+        {locales.map((item) => <option value={item} key={item}>{localeLabels[item]}</option>)}
+      </select>
       <a className="btn" href={`${homePath(locale)}#download`}>{homeLocales[locale].ui.nav.cta}</a>
     </header>
   );
@@ -55,14 +54,14 @@ export function LegalFooter({ locale }: { locale: Locale }) {
         <div className="lft"><a className="logo" href={homePath(locale)} aria-label="Albor"><Logo /></a><p className="tag">{homeLocales[locale].ui.footer.tagline}</p></div>
         <div className="fb">
           <span>© {new Date().getFullYear()} Albor · {legalCopy[locale].operator}, {legalCopy[locale].country}</span>
-          <span className="legal"><a href="https://alborapp.com/privacy">{links.privacy}</a><a href="https://alborapp.com/terms">{links.terms}</a><a href="https://alborapp.com/refund">{links.refund}</a><a href="https://alborapp.com/support">{links.support}</a></span>
+          <span className="legal"><a href={routeFor("privacy", locale)}>{links.privacy}</a><a href={routeFor("terms", locale)}>{links.terms}</a><a href={localizedPath("/refund", locale)}>{links.refund}</a><a href={routeFor("support", locale)}>{links.support}</a></span>
         </div>
       </div>
     </footer>
   );
 }
 
-type LegalIntro = { eyebrow: string; title: string; intro: string; updatedLabel: string; updated: string };
+export type LegalIntro = { eyebrow: string; title: string; intro: string; updatedLabel: string; updated: string };
 
 /* Başlık bölümü, solda iletişim kutusu, sağda metin, altta iletişim kutusu */
 export function LegalBody({ locale, doc, children }: { locale: Locale; doc: LegalIntro; children: ReactNode }) {
@@ -121,7 +120,7 @@ export function LegalPage({ kind, initialLocale = "en" }: { kind: LegalPageKind;
 
   return (
     <main className="home lp">
-      <LegalHeader locale={locale} active={kind} kind={kind} />
+      <LegalHeader locale={locale} active={kind} path={routes[kind]} />
       <LegalBody locale={locale} doc={document}>
         {document.sections.map((section) => (
           <section className="ls" key={section.title}>
@@ -131,6 +130,30 @@ export function LegalPage({ kind, initialLocale = "en" }: { kind: LegalPageKind;
           </section>
         ))}
         {kind === "support" && <SupportForm />}
+      </LegalBody>
+      <LegalFooter locale={locale} />
+    </main>
+  );
+}
+
+export function RefundPage({ locale }: { locale: Locale }) {
+  const copy = refundCopy[locale];
+
+  useEffect(() => {
+    documentElementLanguage(locale);
+  }, [locale]);
+
+  return (
+    <main className="home lp">
+      <LegalHeader locale={locale} active="refund" path="/refund" />
+      <LegalBody locale={locale} doc={copy.doc}>
+        {copy.sections.map((section) => (
+          <section className="ls" key={section.title}>
+            <h2>{section.title}</h2>
+            {section.paragraphs.map((paragraph) => <p key={paragraph}>{linkEmail(paragraph)}</p>)}
+            {section.links && <ul>{section.links.map((link) => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul>}
+          </section>
+        ))}
       </LegalBody>
       <LegalFooter locale={locale} />
     </main>
