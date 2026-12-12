@@ -97,3 +97,60 @@ export function assertNoLocked(json, content, markup) {
     }
   }
 }
+
+const LOCALES = ["tr", "en", "es", "de"];
+
+/* Anahtarlar sıralı, girintisiz; diziler anlamlı sırasında kalır. */
+const sortKeys = (v) =>
+  Array.isArray(v) ? v.map(sortKeys)
+  : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]))
+  : v;
+const toFile = (data) => JSON.stringify(sortKeys(data)) + "\n";
+
+/* Doğrular, her şeyi bellekte kurar. Hata varsa fırlatır; dosya yazmak çağıranın işidir.
+   Döner: { files: Map<"dil/yol.json", metin>, counts: { dil: { kategori: sayı } } } */
+export function planFiles({ candidates, selection, showcase }, markup) {
+  const imageById = new Map(Object.entries(showcase).map(([image, id]) => [id, image]));
+  const errors = validateSelection(selection, candidates, [...imageById.keys()]);
+  if (errors.length) throw new Error(errors.join("\n"));
+
+  const byId = new Map(candidates.map((c) => [c.id, c]));
+  const ids = [...selection].sort((a, b) => a - b);
+  const built = Object.fromEntries(LOCALES.map((l) => [l, {}]));
+  for (const id of ids) {
+    const c = byId.get(id);
+    const parts = {};
+    for (const lang of LOCALES) {
+      const row = c.rows[lang];
+      parts[lang] = buildStory({ id, title: row.title, description: row.description, content: row.content }, markup);
+      if (!parts[lang]) throw new Error(`hikâye ${id} ${lang} dilinde kurulamadı`);
+    }
+    const urls = Object.fromEntries(LOCALES.map((l) => [l, `/${l}/stories/${id}-${parts[l].slug}`]));
+    for (const lang of LOCALES) {
+      const story = { ...parts[lang], book: c.books[lang], author: c.author, year: c.year, topic: c.topic, topicName: c.topicNames[lang], urls };
+      if (imageById.has(id)) story.image = imageById.get(id);
+      assertNoLocked(JSON.stringify(story), c.rows[lang].content, markup);
+      built[lang][id] = story;
+    }
+  }
+
+  const files = new Map();
+  const counts = {};
+  for (const lang of LOCALES) {
+    const topics = new Map();
+    const slugs = {};
+    for (const id of ids) {
+      const c = byId.get(id);
+      const story = built[lang][id];
+      files.set(`${lang}/stories/${id}.json`, toFile(story));
+      slugs[id] = story.slug;
+      if (!topics.has(c.categoryId)) topics.set(c.categoryId, { key: c.topic, name: c.topicNames[lang], stories: [] });
+      const { id: sid, slug, title, summary, message, lessonTitle, book, author, image } = story;
+      topics.get(c.categoryId).stories.push({ id: sid, slug, title, summary, message, lessonTitle, book, author, ...(image ? { image } : {}) });
+    }
+    const ordered = [...topics.entries()].sort((a, b) => a[0] - b[0]).map(([, t]) => t);
+    files.set(`${lang}/index.json`, toFile({ topics: ordered, slugs }));
+    counts[lang] = Object.fromEntries(ordered.map((t) => [t.key, t.stories.length]));
+  }
+  return { files, counts };
+}

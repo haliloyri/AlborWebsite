@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { slugify, buildStory, validateSelection, assertNoLocked } from "../scripts/export-lib.mjs";
+import { slugify, buildStory, validateSelection, assertNoLocked, planFiles } from "../scripts/export-lib.mjs";
 
 const markup = await import("../../Spark/src/utils/storyMarkup.js");
 
@@ -61,4 +61,39 @@ test("validateSelection: geçerli liste ve bozulan kurallar", () => {
   assert.equal(validateSelection([...good.slice(1), 110], candidates, []).length > 0, true);           // kategori 9 / 11
   assert.equal(validateSelection([...good.slice(1), 777777], candidates, []).length > 0, true);        // aday değil
   assert.equal(validateSelection(good, candidates, [10]).length > 0, true);                            // vitrin dışarıda
+});
+
+const LANGS = ["tr", "en", "es", "de"];
+const TOPIC_KEYS = ["finance", "psychology", "leadership", "health", "growth", "science", "philosophy", "communication", "productivity", "history"];
+function fixture() {
+  const candidates = TOPIC_KEYS.flatMap((topic, t) =>
+    Array.from({ length: 10 }, (_, i) => {
+      const id = t * 100 + i + 1;
+      return {
+        id, listNo: id, topic, categoryId: t + 1, author: "Yazar", year: "2000",
+        books: Object.fromEntries(LANGS.map((l) => [l, `Kitap ${id} ${l}`])),
+        topicNames: Object.fromEntries(LANGS.map((l) => [l, `${topic} ${l}`])),
+        rows: Object.fromEntries(LANGS.map((l) => [l, { title: `Başlık ${id} ${l}`, description: "Özet.", content: P1 }])),
+      };
+    })
+  );
+  return { candidates, selection: candidates.map((c) => c.id), showcase: {} };
+}
+
+test("planFiles: geçerli girdi 404 dosya planlar, hiçbir şey yazmaz", () => {
+  const { files } = planFiles(fixture(), markup);
+  assert.equal(files.size, 404);
+  assert.ok(files.has("tr/stories/1.json") && files.has("de/index.json"));
+});
+
+test("planFiles: bir dilde kurulamayan hikâye hata verir, id ve dili söyler", () => {
+  const input = fixture();
+  input.candidates[7].rows.es.content = "[[open]]\nSadece açılış.";
+  assert.throws(() => planFiles(input, markup), /hikâye 8 es dilinde kurulamadı/);
+});
+
+test("planFiles: bozuk seçim kural cümlesiyle hata verir", () => {
+  const input = fixture();
+  input.selection = input.selection.slice(1);
+  assert.throws(() => planFiles(input, markup), /100 hikâye olmalı, 99 var/);
 });
