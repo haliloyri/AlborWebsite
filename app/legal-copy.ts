@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Locale } from "./translations";
 
 export type LegalPageKind = "privacy" | "support" | "terms" | "deletion";
@@ -372,3 +373,13 @@ const tr: LegalLocaleCopy = {
 };
 
 export const legalCopy: Record<Locale, LegalLocaleCopy> = { en, de, es, tr };
+
+/* Dile göre sekme başlığı ve açıklaması: belgenin kendi başlığı ve giriş cümlesi. path: sayfanın kökü, örneğin "/privacy". */
+export function legalMetadata(kind: LegalPageKind, locale: Locale, path: string): Metadata {
+  const doc = legalCopy[locale].documents[kind];
+  return {
+    title: doc.title.includes("Albor") ? doc.title : `${doc.title} | Albor`,
+    description: doc.intro,
+    alternates: { canonical: `https://alborapp.com${path}/${locale}` },
+  };
+}

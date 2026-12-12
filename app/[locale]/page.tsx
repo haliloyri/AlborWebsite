@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Home from "../page";
 import { isLocale } from "../locale-paths";
-import { homeLocales } from "../home/data";
+import { homeLocales, plainTitle } from "../home/data";
 import { locales, type Locale } from "../translations";
 
 export function generateStaticParams() {
@@ -20,7 +20,7 @@ const descriptionByLocale: Record<Locale, string> = {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const key = isLocale(locale) ? locale : "tr";
-  return { title: `Albor — ${homeLocales[key].ui.hero.title}`, description: descriptionByLocale[key], alternates: { canonical: `https://alborapp.com/${locale}` } };
+  return { title: `Albor — ${plainTitle(homeLocales[key].ui.hero.title)}`, description: descriptionByLocale[key], alternates: { canonical: `https://alborapp.com/${locale}` } };
 }
 
 export default async function LocalizedHomePage({ params }: { params: Promise<{ locale: string }> }) {

@@ -53,7 +53,7 @@ export function HeroStage({ title, lead, slogans, bubbles, primary, secondary }:
         <div className="slot" aria-hidden="true">
           {bubble && <p className={`bub ${bubble.kind}`} key={at}><b>{bubble.label}</b>{bubble.text}</p>}
         </div>
-        <h1 id="hero-title">{title}</h1>
+        <h1 id="hero-title">{title.split("~~").map((part, i) => (i % 2 ? <s key={i}>{part}</s> : part))}</h1>
         <p className={`slogan ${slogan ? "" : "s-wait"}`}>{slogan ?? slogans[0]}</p>
         <p className="lead">{lead}</p>
         <div className="stage-cta">

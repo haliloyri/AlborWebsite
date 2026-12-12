@@ -74,3 +74,6 @@ export const dayPick = [0, 1] as const;
 export const endPick = [1, 0] as const;
 
 export const homeLocales: Record<Locale, HomeLocale> = { tr, en, de, es };
+
+/* Sekme başlığı için: üstü çizili kelime atılır. */
+export const plainTitle = (title: string) => title.replace(/~~.*?~~\s*/g, "");

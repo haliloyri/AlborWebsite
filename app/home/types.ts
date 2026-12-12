@@ -6,7 +6,7 @@ export type HomeCopy = {
   strip: { text: string; link: string };
   nav: { topics: string; cards: string; app: string; day: string; cta: string };
   hero: {
-    /* Sabit başlık ve ürünü anlatan tek cümle */
+    /* Sabit başlık ve ürünü anlatan tek cümle. Başlıkta ~~kelime~~ üstü çizili yazılır; sekme başlığına girmez (plainTitle). */
     title: string;
     lead: string;
     /* Her açılışta biri rastgele seçilir, başlığın altında durur */

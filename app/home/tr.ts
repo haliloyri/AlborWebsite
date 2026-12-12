@@ -5,7 +5,7 @@ export const tr: HomeLocale = {
     strip: { text: "Albor yakında App Store ve Google Play’de.", link: "Çıkınca haber ver" },
     nav: { topics: "Konular", cards: "Hikâye sonu", app: "Uygulama", day: "Albor’la bir gün", cta: "Listeye yazıl" },
     hero: {
-      title: "Kısa hikâyeler. Hayatına değen fikirler.",
+      title: "Her gün ~~okuyacak~~ anlatacak bir hikâye.",
       lead: "Albor, kitaplardan ve gerçek olaylardan kısa hikâyeler anlatan bir mobil uygulama. Her hikâye bir mesajla ve o gün deneyebileceğin bir dersle biter.",
       slogans: ["Bu hikâyeden sana ne kalır?", "Aklına takılsın, gününe karışsın.", "Bir hikâyede kendine rastla.", "İçinden “ben de” dedirten hikâyeler."],
       primary: "Erken erişim listesine yazıl",
