@@ -2,15 +2,22 @@ import type { Locale } from "../translations";
 import type { LocaleIndex, StoryData } from "./types";
 
 declare global {
-  // Set by worker/index.ts on every request: the static assets binding.
+  // Set by worker/index.ts on every request: the static assets binding and the request origin.
   var __ALBOR_ASSETS: Fetcher | undefined;
+  var __ALBOR_ORIGIN: string | undefined;
 }
 
-// The binding ignores the host. In `npm run dev` it forwards to the Vite server,
-// whose host check rejects unknown hosts with 403, so the host is localhost.
+// Asset URLs use the current request's origin, as worker/index.ts does for images: in
+// `npm run dev` that is the Vite server's own host, which its host check accepts.
+// Only a 404 means "no such content"; any other failure throws, so the page answers 500.
 async function readJson<T>(path: string): Promise<T | null> {
-  const res = await globalThis.__ALBOR_ASSETS?.fetch(new Request(`https://localhost/content/${path}`));
-  return res?.status === 200 ? ((await res.json()) as T) : null;
+  const assets = globalThis.__ALBOR_ASSETS;
+  const origin = globalThis.__ALBOR_ORIGIN;
+  if (!assets || !origin) throw new Error("Content read failed: ASSETS binding unavailable");
+  const res = await assets.fetch(new Request(new URL(`/content/${path}`, origin)));
+  if (res.status === 404) return null;
+  if (res.status !== 200) throw new Error(`Content read failed: /content/${path} answered ${res.status}`);
+  return (await res.json()) as T;
 }
 
 export function getIndex(locale: Locale): Promise<LocaleIndex | null> {

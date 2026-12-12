@@ -167,3 +167,52 @@ test("erişilebilirlik: nav etiketli, kilitli satırlar ekran okuyucuya söyleni
   assert.ok(rows.length >= 3);
   for (const row of rows) assert.ok(row.includes("Yalnızca uygulamada"), row);
 });
+
+test("hikâye sayfası: paragraf içi vurgu <mark>, işaret yok", async () => {
+  const html = await follow("/en/stories/1123");
+  assert.ok(html.includes("<mark"));
+  assert.ok(!html.includes("##"));
+});
+
+/** Same worker, other ASSETS: content requests fail with 500, or no binding at all. */
+function getWith(assets, path) {
+  return worker.fetch(new Request(`https://alborapp.com${path}`, { headers: { accept: "text/html" } }), { ...env, ASSETS: assets }, ctx);
+}
+const failingAssets = {
+  async fetch(request) {
+    return new URL(request.url).pathname.startsWith("/content/") ? new Response("boom", { status: 500 }) : env.ASSETS.fetch(request);
+  },
+};
+
+test("içerik okunamazsa 500, 404 değil; site haritası küçülmez", async () => {
+  for (const [name, assets] of [["500", failingAssets], ["bağlantı yok", undefined]]) {
+    assert.equal((await getWith(assets, TR)).status, 500, `${name}: hikâye`);
+    assert.equal((await getWith(assets, "/tr/topics/health")).status, 500, `${name}: kategori`);
+    const res = await getWith(assets, "/sitemap.xml");
+    const locs = ((await res.text()).match(/<loc>/g) ?? []).length;
+    assert.ok(res.status >= 500 && locs !== 9, `${name}: site haritası ${res.status}, ${locs} adres`);
+  }
+  assert.equal((await get("/tr/stories/999999")).status, 404);
+});
+
+test("html lang adresin diline uyar", async () => {
+  const cases = [["/tr/stories/1701", "tr"], ["/tr", "tr"], ["/de/topics/health", "de"], ["/privacy/tr", "tr"], ["/refund/de", "de"], ["/", "en"]];
+  for (const [path, lang] of cases) assert.ok((await follow(path)).includes(`<html lang="${lang}"`), path);
+});
+
+test("hikâye sayfası: og:url ve twitter kartı", async () => {
+  const html = await (await get(EN)).text();
+  const og = html.match(/<meta[^>]+property="og:url"[^>]*>/)?.[0] ?? "";
+  assert.ok(og.includes(`content="https://alborapp.com${EN}"`), og);
+  const tw = html.match(/<meta[^>]+name="twitter:title"[^>]*>/)?.[0] ?? "";
+  assert.ok(tw.includes("How Many Lives Can a Simple Checklist Save?"), tw);
+  assert.match(html, /<meta[^>]+name="twitter:card"[^>]+content="summary_large_image"/);
+  const topic = await (await get("/de/topics/health")).text();
+  assert.ok(/<meta[^>]+property="og:url"[^>]+content="https:\/\/alborapp\.com\/de\/topics\/health"/.test(topic));
+});
+
+test("site haritası: lastmod yalnızca mevcut 9 adreste", async () => {
+  const xml = await (await get("/sitemap.xml")).text();
+  assert.equal((xml.match(/<loc>/g) ?? []).length, 449);
+  assert.equal((xml.match(/<lastmod>/g) ?? []).length, 9);
+});

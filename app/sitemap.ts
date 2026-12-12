@@ -16,9 +16,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const index = await getIndex(locale);
     for (const topic of index?.topics ?? []) {
       for (const story of topic.stories) {
-        pages.push({ url: `${baseUrl}/${locale}/stories/${story.id}-${story.slug}`, lastModified, changeFrequency: "monthly", priority: 0.7 });
+        pages.push({ url: `${baseUrl}/${locale}/stories/${story.id}-${story.slug}`, changeFrequency: "monthly", priority: 0.7 });
       }
-      pages.push({ url: `${baseUrl}/${locale}/topics/${topic.key}`, lastModified, changeFrequency: "monthly", priority: 0.6 });
+      pages.push({ url: `${baseUrl}/${locale}/topics/${topic.key}`, changeFrequency: "monthly", priority: 0.6 });
     }
   }
   return pages;

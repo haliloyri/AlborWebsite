@@ -2,7 +2,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "../../../locale-paths";
 import { getStory } from "../../../content/read";
-import { alternatesFor, JsonLd } from "../../../content/seo";
+import { alternatesFor, JsonLd, siteUrl } from "../../../content/seo";
 import { ContentShell, topicColor } from "../../../content/shell";
 import { StoryView } from "../../../content/story-view";
 
@@ -21,11 +21,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!found) return {};
   const { story } = found;
   const title = `${story.title} — ${story.book} | Albor`;
+  const images = [story.image ?? (locale === "en" ? "/og-en.png" : "/og.png")];
   return {
     title,
     description: story.summary,
     alternates: alternatesFor(story.urls, found.locale),
-    openGraph: { title, description: story.summary, type: "article", images: [story.image ?? (locale === "en" ? "/og-en.png" : "/og.png")] },
+    openGraph: { title, description: story.summary, type: "article", url: siteUrl + story.urls[found.locale], images },
+    twitter: { card: "summary_large_image", title, description: story.summary, images },
   };
 }
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -38,6 +39,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className={`${display.variable} ${sans.variable}`}>{children}</body></html>;
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Set by worker/index.ts from the URL.
+  const lang = (await headers()).get("x-albor-locale") ?? "en";
+  return <html lang={lang}><body className={`${display.variable} ${sans.variable}`}>{children}</body></html>;
 }

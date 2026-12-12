@@ -1,6 +1,7 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { localeFromPath } from "../app/locale-paths";
 
 interface Env {
   ASSETS: Fetcher;
@@ -41,7 +42,17 @@ const worker = {
     }
 
     globalThis.__ALBOR_ASSETS = env.ASSETS;
-    return handler.fetch(request, env, ctx);
+    globalThis.__ALBOR_ORIGIN = url.origin;
+    // The root layout reads this header for <html lang>.
+    const headers = new Headers(request.headers);
+    headers.set("x-albor-locale", localeFromPath(url.pathname));
+    try {
+      return await handler.fetch(new Request(request, { headers }), env, ctx);
+    } catch (err) {
+      // An error thrown in generateMetadata or a metadata route escapes the handler: answer 500, never 404.
+      console.error(err);
+      return new Response("Internal Server Error", { status: 500, headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
   },
 };
 

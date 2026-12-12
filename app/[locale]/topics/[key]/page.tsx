@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { isLocale } from "../../../locale-paths";
 import { categories, homeLocales } from "../../../home/data";
 import { getIndex } from "../../../content/read";
-import { alternatesFor } from "../../../content/seo";
+import { alternatesFor, siteUrl } from "../../../content/seo";
 import { ContentShell, topicColor } from "../../../content/shell";
 import { TopicView } from "../../../content/topic-view";
 
@@ -22,12 +22,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const found = await load(locale, key);
   if (!found) return {};
   const title = `${found.topic.name} — Albor`;
+  const images = [locale === "en" ? "/og-en.png" : "/og.png"];
   const urls = { tr: `/tr/topics/${key}`, en: `/en/topics/${key}`, es: `/es/topics/${key}`, de: `/de/topics/${key}` };
   return {
     title,
     description: found.description,
     alternates: alternatesFor(urls, found.locale),
-    openGraph: { title, description: found.description, type: "website", images: [locale === "en" ? "/og-en.png" : "/og.png"] },
+    openGraph: { title, description: found.description, type: "website", url: siteUrl + urls[found.locale], images },
+    twitter: { card: "summary_large_image", title, description: found.description, images },
   };
 }
 
