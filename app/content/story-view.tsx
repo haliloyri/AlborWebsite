@@ -48,12 +48,13 @@ export function StoryView({ locale, story }: { locale: Locale; story: StoryData 
   const ui = contentUi[locale];
   const topicHref = `/${locale}/topics/${story.topic}`;
   const locked = [ui.lockedReflect, ui.lockedUse, ui.lockedListen];
+  const cue = <span className="sr-only"> ({ui.inAppOnly})</span>;
   return (
     <article className="story">
-      <nav className="crumbs"><a href={`/${locale}`}>{ui.home}</a><span aria-hidden="true">›</span><a href={topicHref}>{story.topicName}</a></nav>
+      <nav className="crumbs" aria-label={ui.crumbs}><a href={`/${locale}`}>{ui.home}</a><span aria-hidden="true">›</span><a href={topicHref}>{story.topicName}</a></nav>
       <header className={story.image ? "shead pic" : "shead"}>
         <div>
-          <p className="src">{story.book} · {story.author}</p>
+          <p className="src"><a href={topicHref}>{story.book} · {story.author}</a></p>
           <h1>{story.title}</h1>
           <p className="oz">{story.summary}</p>
         </div>
@@ -70,8 +71,8 @@ export function StoryView({ locale, story }: { locale: Locale; story: StoryData 
       <section className="in-app">
         <h2 className="rule">{ui.inApp}</h2>
         <ul>
-          {locked.map((name) => <li className="locked" key={name}><Lock />{name}</li>)}
-          {story.moreLessons.map((title) => <li className="locked" key={title}><Lock /><span className="k">{ui.lockedLesson}</span>{title}</li>)}
+          {locked.map((name) => <li className="locked" key={name}><Lock />{name}{cue}</li>)}
+          {story.moreLessons.map((title) => <li className="locked" key={title}><Lock /><span className="k">{ui.lockedLesson}</span>{title}{cue}</li>)}
         </ul>
         <a className="btn" href={`/${locale}#download`}>{ui.join}</a>
       </section>

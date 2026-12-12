@@ -91,6 +91,7 @@
   .ch .no{font:italic 500 clamp(56px,7vw,96px)/.8 var(--display);color:var(--c)}
   .ch h2{font-size:clamp(38px,4.6vw,62px);line-height:1}
   .ch p{color:var(--muted);margin-top:8px}
+  .ch .all{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:4px}
   .ch .cnt{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:6px}
 
   .st figure{margin:0;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--warm)}
@@ -98,6 +99,7 @@
   .st:hover img{transform:scale(1.035)}
   .st .src{font-size:13.5px;color:var(--muted)}
   .st h3{font-size:30px;line-height:1.1;margin:6px 0 12px}
+  .st h3 a{font:inherit}
   .st .oz{color:var(--muted);font-size:15.5px}
   /* mesaj ve ders: hikâyenin asıl kalan kısmı, özetten daha baskın */
   .st dl{margin:20px 0 0;display:grid;gap:10px}

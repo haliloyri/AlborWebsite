@@ -118,7 +118,7 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
       </section>
 
       <TopicIndex copy={topics} ui={ui.toc} />
-      <Topics copy={topics} ui={ui.cat} />
+      <Topics locale={locale} copy={topics} ui={ui.cat} />
       <EndCards ui={ui.end} sample={storyAt(endPick)} />
 
       <section className="app" id="app">

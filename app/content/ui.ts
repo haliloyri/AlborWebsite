@@ -12,6 +12,9 @@ type ContentUi = {
   lockedLesson: string;
   join: string;
   moreInTopic: string;
+  crumbs: string;
+  legalNav: string;
+  inAppOnly: string;
 };
 
 export const contentUi: Record<Locale, ContentUi> = {
@@ -27,6 +30,9 @@ export const contentUi: Record<Locale, ContentUi> = {
     lockedLesson: "Ders",
     join: "Bekleme listesine katıl",
     moreInTopic: "Bu konudaki diğer hikâyeler",
+    crumbs: "Gezinti yolu",
+    legalNav: "Yasal",
+    inAppOnly: "Yalnızca uygulamada",
   },
   en: {
     home: "Home",
@@ -40,6 +46,9 @@ export const contentUi: Record<Locale, ContentUi> = {
     lockedLesson: "Lesson",
     join: "Join the waitlist",
     moreInTopic: "More stories on this topic",
+    crumbs: "Breadcrumb",
+    legalNav: "Legal",
+    inAppOnly: "Only in the app",
   },
   es: {
     home: "Inicio",
@@ -53,6 +62,9 @@ export const contentUi: Record<Locale, ContentUi> = {
     lockedLesson: "Lección",
     join: "Únete a la lista de espera",
     moreInTopic: "Más historias de este tema",
+    crumbs: "Ruta de navegación",
+    legalNav: "Legal",
+    inAppOnly: "Solo en la app",
   },
   de: {
     home: "Startseite",
@@ -66,5 +78,8 @@ export const contentUi: Record<Locale, ContentUi> = {
     lockedLesson: "Lektion",
     join: "Auf die Warteliste",
     moreInTopic: "Weitere Geschichten zu diesem Thema",
+    crumbs: "Brotkrümelnavigation",
+    legalNav: "Rechtliches",
+    inAppOnly: "Nur in der App",
   },
 };

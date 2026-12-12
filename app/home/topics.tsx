@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { contentUi } from "../content/ui";
+import type { Locale } from "../translations";
 import { categories } from "./data";
 import type { CategoryCopy, HomeCopy, StoryCopy } from "./types";
 
 const two = (n: number) => String(n).padStart(2, "0");
 const tint = (color: string) => ({ "--c": color }) as CSSProperties;
 
-function Story({ story, author, image, featured, ui }: { story: StoryCopy; author: string; image: string; featured?: boolean; ui: HomeCopy["cat"] }) {
+function Story({ locale, story, author, image, storyId, featured, ui }: { locale: Locale; story: StoryCopy; author: string; image: string; storyId?: number; featured?: boolean; ui: HomeCopy["cat"] }) {
   return (
     <article className={`st ${featured ? "feat" : ""}`}>
       <figure className="rv"><img src={image} alt={ui.imageAlt.replace("{title}", story.title)} loading="lazy" width="1000" height="750" /></figure>
       <div className="tx rv" style={{ "--i": 1 } as CSSProperties}>
         <p className="src">{story.book} · {author}</p>
-        <h3>{story.title}</h3>
+        <h3>{storyId ? <a href={`/${locale}/stories/${storyId}`}>{story.title}</a> : story.title}</h3>
         <p className="oz">{story.summary}</p>
         <dl>
           <div className="mesaj"><dt>{ui.message}</dt><dd>{story.message}</dd></div>
@@ -49,7 +51,7 @@ export function TopicIndex({ copy, ui }: { copy: CategoryCopy[]; ui: HomeCopy["t
 }
 
 /* Yapışkan konu çubuğu ve on konu bölümü */
-export function Topics({ copy, ui }: { copy: CategoryCopy[]; ui: HomeCopy["cat"] }) {
+export function Topics({ locale, copy, ui }: { locale: Locale; copy: CategoryCopy[]; ui: HomeCopy["cat"] }) {
   const [active, setActive] = useState("");
   const bar = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLDivElement>(null);
@@ -85,11 +87,11 @@ export function Topics({ copy, ui }: { copy: CategoryCopy[]; ui: HomeCopy["cat"]
         {categories.map((category, index) => (
           <section className={`cat ${index % 2 ? "flip" : ""}`} id={`topic-${category.key}`} style={tint(category.color)} key={category.key}>
             <div className="wrap">
-              <header className="ch rv"><span className="no">{two(index + 1)}</span><div><h2>{copy[index].name}</h2><p>{copy[index].desc}</p></div><span className="cnt">{ui.count}</span></header>
-              <Story story={copy[index].stories[0]} author={category.stories[0].author} image={category.stories[0].image} featured ui={ui} />
+              <header className="ch rv"><span className="no">{two(index + 1)}</span><div><h2>{copy[index].name}</h2><p>{copy[index].desc}</p><a className="all" href={`/${locale}/topics/${category.topic}`}>{contentUi[locale].moreInTopic} →</a></div><span className="cnt">{ui.count}</span></header>
+              <Story locale={locale} story={copy[index].stories[0]} author={category.stories[0].author} image={category.stories[0].image} storyId={category.stories[0].storyId} featured ui={ui} />
               <div className="pair">
-                <Story story={copy[index].stories[1]} author={category.stories[1].author} image={category.stories[1].image} ui={ui} />
-                <Story story={copy[index].stories[2]} author={category.stories[2].author} image={category.stories[2].image} ui={ui} />
+                <Story locale={locale} story={copy[index].stories[1]} author={category.stories[1].author} image={category.stories[1].image} storyId={category.stories[1].storyId} ui={ui} />
+                <Story locale={locale} story={copy[index].stories[2]} author={category.stories[2].author} image={category.stories[2].image} storyId={category.stories[2].storyId} ui={ui} />
               </div>
             </div>
           </section>

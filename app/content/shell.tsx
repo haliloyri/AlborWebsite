@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { categories } from "../home/data";
 import { homePath, localizedPath } from "../locale-paths";
 import { translations, type Locale } from "../translations";
+import { contentUi } from "./ui";
 import "./content.css";
 
 /* Content category key → home page category key (app/home/data.ts). */
@@ -28,7 +29,7 @@ export function ContentShell({ locale, color, children }: { locale: Locale; colo
       <footer className="cfoot">
         <div className="cwrap">
           <span>© {new Date().getFullYear()} Albor</span>
-          <nav>
+          <nav aria-label={contentUi[locale].legalNav}>
             <a href={localizedPath("/privacy", locale)}>{legal.privacy}</a>
             <a href={localizedPath("/terms", locale)}>{legal.terms}</a>
             <a href={localizedPath("/refund", locale)}>{legal.refund}</a>

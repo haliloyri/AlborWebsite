@@ -110,3 +110,60 @@ test("hikâye adresi: geçersiz numara, listede olmayan hikâye ve dil 404", asy
     assert.equal((await get(path)).status, 404, path);
   }
 });
+
+test("kategori sayfası: 10 hikâye kartı", async () => {
+  const res = await get("/tr/topics/health");
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /<h1[^>]*>Sağlık<\/h1>/);
+  assert.equal((html.match(/<article class="st/g) ?? []).length, 10);
+  assert.ok(html.includes(`href="${TR}"`));
+  assert.ok(html.includes('<link rel="canonical" href="https://alborapp.com/tr/topics/health"'));
+  assert.ok(!/\d+\s*(dk|dakika|min)\b/i.test(html));
+});
+
+test("kategori sayfası: bilinmeyen anahtar 404, on kategori dört dilde 200", async () => {
+  assert.equal((await get("/tr/topics/yok")).status, 404);
+  for (const key of ["finance", "psychology", "leadership", "health", "growth", "science", "philosophy", "communication", "productivity", "history"]) {
+    for (const lang of ["tr", "en", "es", "de"]) assert.equal((await get(`/${lang}/topics/${key}`)).status, 200, `${lang}/${key}`);
+  }
+});
+
+test("site haritası: mevcut 9 + 400 hikâye + 40 kategori", async () => {
+  const xml = await (await get("/sitemap.xml")).text();
+  for (const path of [TR, EN, "/de/topics/health", "/privacy", "/tr"]) assert.ok(xml.includes(`<loc>https://alborapp.com${path}</loc>`), path);
+  assert.equal((xml.match(/<loc>/g) ?? []).length, 449);
+  assert.ok(!xml.includes("/stories/1794"));
+});
+
+test("ana sayfa: vitrin kartı ve kategori linkleri", async () => {
+  const html = await (await get("/tr")).text();
+  assert.ok(html.includes('href="/tr/stories/1701"'));
+  assert.ok(html.includes('href="/tr/topics/health"'));
+});
+
+test("vitrin hikâyesi: sayfada kart görseli", async () => {
+  assert.match(await follow("/tr/stories/1701"), /<img[^>]+src="[^"]*\/stories\/\d\d\.webp/);
+});
+
+test("hikâye sayfası: kitap satırı kategori sayfasına bağlanır", async () => {
+  const html = await (await get(TR)).text();
+  const src = html.match(/<p class="src">((?:(?!<\/p>)[\s\S])*)<\/p>/)?.[1] ?? "";
+  assert.match(src, /<a[^>]+href="\/tr\/topics\/health"/);
+});
+
+test("kategori adı emojisiz", async () => {
+  assert.match(await (await get("/en/topics/health")).text(), /<h1[^>]*>Health<\/h1>/);
+});
+
+test("erişilebilirlik: nav etiketli, kilitli satırlar ekran okuyucuya söylenir", async () => {
+  for (const path of [TR, "/tr/topics/health"]) {
+    const html = await (await get(path)).text();
+    assert.ok(/<nav[^>]+aria-label="[^"]+"/.test(html), path);
+    assert.ok(!/<nav(?![^>]*aria-label)[^>]*>/.test(html), `${path}: etiketsiz nav`);
+  }
+  const html = await (await get(TR)).text();
+  const rows = html.match(/<li class="locked">(?:(?!<\/li>)[\s\S])*<\/li>/g) ?? [];
+  assert.ok(rows.length >= 3);
+  for (const row of rows) assert.ok(row.includes("Yalnızca uygulamada"), row);
+});
