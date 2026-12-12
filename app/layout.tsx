@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans, Fraunces } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
+import { homeLocales } from "./home/data";
 
 const display = Cormorant_Garamond({
   variable: "--font-display",
@@ -24,7 +25,7 @@ const brand = Fraunces({
 });
 
 export function generateMetadata(): Metadata {
-  const title = "Albor — Ideas from great books, in your everyday life.";
+  const title = `Albor — ${homeLocales.en.ui.hero.title}`;
   const description = "Albor brings one idea a day from great books and true stories. Read or listen, then use it in conversation.";
 
   return {

@@ -10,6 +10,7 @@ import { LangSelect } from "./lang-select";
 import { homePath, localizedPath } from "./locale-paths";
 import { siteConfig } from "./site-config";
 import { translations, type Locale } from "./translations";
+import { useScrolled } from "./use-scrolled";
 import { WaitlistForm } from "./waitlist-form";
 
 const appScreens = ["onboarding", "home", "story-detail", "library", "progress"] as const;
@@ -61,7 +62,7 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
   const [locale] = useState<Locale>(initialLocale);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [menu, setMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const scrolled = useScrolled();
   const root = useRef<HTMLElement>(null);
   const copy = translations[locale];
   const { ui, categories: topics } = homeLocales[locale];
@@ -92,14 +93,6 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
     }), { rootMargin: "0px 0px -8% 0px" });
     main.querySelectorAll(".rv").forEach((element) => reveal.observe(element));
     return () => reveal.disconnect();
-  }, []);
-
-  /* Yapışkan başlık: kaydırınca alt çizgi gelir, telefonda logo küçülür. */
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const changeLocale = (next: Locale) => {
@@ -186,21 +179,6 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
         </div>
       </section>
 
-      <section className="comm" id="community">
-        <div className="wrap">
-          <div className="cbox rv">
-            <div>
-              <h2>{copy.community.titleStart} {copy.community.titleEm}</h2>
-              <p>{copy.community.body}</p>
-            </div>
-            <div>
-              <a className="btn" href={siteConfig.communityUrl} target="_blank" rel="noreferrer">{copy.community.button} <span aria-hidden="true">↗</span></a>
-              <small>{copy.community.note}</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="join" id="download">
         <div className="wrap">
           <div className="jbox rv">
@@ -219,7 +197,7 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
           <div className="ft">
             <div><a className="logo" href={`${homePath(locale)}#top`} aria-label="Albor"><Logo /></a><p className="tag">{ui.footer.tagline}</p><p className="lbl">{copy.footer.coming}</p><StoreBadges locale={locale} /></div>
             <div><p className="lbl">{ui.footer.topics}</p><nav className="fcats" aria-label={ui.footer.topics}>{categories.map((category, index) => <a href={`#topic-${category.key}`} key={category.key}>{topics[index].name}</a>)}</nav></div>
-            <div><p className="lbl">{ui.footer.page}</p><nav aria-label={ui.footer.page}><a href="#cards">{ui.nav.cards}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a><a href="#community">{copy.nav.community}</a></nav></div>
+            <div><p className="lbl">{ui.footer.page}</p><nav aria-label={ui.footer.page}><a href="#cards">{ui.nav.cards}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a></nav></div>
           </div>
           <div className="fb"><span>© {new Date().getFullYear()} Albor</span><span className="legal"><a href={localizedPath("/privacy", locale)}>{copy.legal.privacy}</a><a href={localizedPath("/terms", locale)}>{copy.legal.terms}</a><a href={localizedPath("/refund", locale)}>{copy.legal.refund}</a><a href={localizedPath("/support", locale)}>{copy.legal.support}</a></span></div>
         </div>

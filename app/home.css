@@ -54,7 +54,7 @@
   /* balon yuvası yer tutar: balon gelip gidince sayfa oynamaz */
   .slot{display:flex;justify-content:center;align-items:flex-end;min-height:132px;padding-bottom:12px;width:100%}
   .bub{position:relative;max-width:min(340px,100%);text-align:left;border-radius:18px;padding:12px 18px 14px;box-shadow:0 16px 36px -18px rgba(12,56,51,.4);animation:bub 5.6s ease-in-out both}
-  .bub b{display:block;font:700 12px/1.5 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+  .bub b{display:block;font:600 13px/1.5 var(--sans);margin-bottom:3px}
   /* konuşma işareti: balonun slogana bakan kenarında küçük kuyruk */
   .bub::after{content:"";position:absolute;left:calc(50% - 7px);bottom:-8px;width:14px;height:14px;background:inherit;border:inherit;border-width:0 1px 1px 0;border-radius:0 0 4px 0;transform:rotate(45deg)}
   /* mesaj: açık zemin, italik başlık yazısı. ders: koyu zemin, düz yazı */
@@ -101,13 +101,13 @@
   .st .oz{color:var(--muted);font-size:15.5px}
   /* mesaj ve ders: hikâyenin asıl kalan kısmı, özetten daha baskın */
   .st dl{margin:20px 0 0;display:grid;gap:10px}
-  .st dl div{padding:14px 18px 16px}
-  .st dt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .st dt{font-size:13px;font-weight:600;margin-bottom:6px}
   .st dd{margin:0}
-  .st .mesaj{background:color-mix(in srgb,var(--c) 9%,var(--paper));border-left:4px solid var(--c);border-radius:0 8px 8px 0}
+  /* mesaj kutusuz, italik başlık yazısı; ders tek koyu kutu */
+  .st .mesaj{padding-bottom:6px}
   .st .mesaj dt{color:var(--c)}
   .st .mesaj dd{font:italic 500 22px/1.25 var(--display);color:var(--ink)}
-  .st .ders{background:var(--wine-dark);color:#fdf3da;border-radius:8px}
+  .st .ders{background:var(--wine-dark);color:#fdf3da;border-radius:8px;padding:14px 18px 16px}
   .st .ders dt{color:var(--gold)}
   .st .ders dd{font-size:16.5px;font-weight:600;line-height:1.45}
   .feat .mesaj dd{font-size:27px}
@@ -124,7 +124,7 @@
   .end .sub{color:#b9cbc5;margin-top:12px;max-width:36em}
   .endgrid{display:grid;grid-template-columns:5fr 7fr;gap:28px;margin-top:48px;align-items:start}
   .endstory{background:var(--paper);color:var(--ink);border-radius:10px;padding:14px 14px 20px;position:sticky;top:76px}
-  .endstory .lbl{display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:2px 4px 12px}
+  .endstory .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);padding:2px 4px 12px}
   .endstory figure{margin:0;border-radius:6px;overflow:hidden;background:var(--warm)}
   .endstory img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
   .endstory .src{font-size:13px;color:var(--muted);padding:16px 6px 0}
@@ -139,7 +139,7 @@
   .kc .hd b{font:600 28px/1.1 var(--display);color:var(--wine-dark)}
   .kc small{display:block;font-size:13.5px;color:var(--muted);margin:4px 0 16px}
   .k-ders .body{display:block;background:var(--wine-dark);color:#fdf3da;border-radius:8px;padding:14px 16px 16px;font-size:16.5px;font-weight:600;line-height:1.45}
-  .k-dusun .body{display:block;background:color-mix(in srgb,#5B5FB5 9%,var(--paper));border-left:4px solid #5B5FB5;border-radius:0 8px 8px 0;padding:14px 16px 16px;font:italic 500 24px/1.22 var(--display)}
+  .k-dusun .body{display:block;font:italic 500 24px/1.22 var(--display)}
   .k-sohbet .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
   .k-sohbet .tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:6px 10px 8px;font:600 13.5px var(--sans);color:var(--muted);cursor:pointer}
   .k-sohbet .tabs button.on{color:var(--ink);border-bottom-color:#1F7FA8}
@@ -171,8 +171,8 @@
   .mom b{display:block;font:600 28px/1.1 var(--display)}
   .mom p{font-size:15.5px;color:var(--muted);margin-top:6px}
   .mom .ders{margin-top:12px;background:var(--wine-dark);color:#fdf3da;border-radius:8px;padding:14px 18px 16px;font-size:16.5px;font-weight:600;line-height:1.45}
-  .mom .ders span:first-child{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
-  .mom .say{margin-top:12px;background:color-mix(in srgb,var(--c) 9%,var(--paper));border-left:4px solid var(--c);border-radius:0 8px 8px 0;padding:14px 18px 16px;font:italic 500 26px/1.2 var(--display);color:var(--ink)}
+  .mom .ders span:first-child{display:block;font-size:13px;font-weight:600;color:var(--gold);margin-bottom:6px}
+  .mom .say{margin-top:10px;font:italic 500 26px/1.2 var(--display);color:var(--ink)}
 
   /* liste */
   .join{background:var(--warm);border-top:1px solid var(--line);padding:92px 0}
@@ -195,12 +195,10 @@
   .qa .ans p{overflow:hidden;color:var(--muted);max-width:44em}
   .qa.open .ans p{padding-bottom:22px}
 
-  /* topluluk */
-  .comm{padding:92px 0 0;background:var(--warm);border-top:1px solid var(--line)}
-  .cbox{display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:center;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;padding:40px 44px}
+  /* iletişim kutusu (yasal sayfalar) */
+  .cbox{display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:40px 44px}
   .cbox h2{font-size:clamp(32px,3.6vw,46px);line-height:1.05}
-  .cbox h2+p{color:var(--muted);margin-top:12px}
-  .cbox small{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+  .cbox .lbl{font-size:13px;font-weight:600;color:var(--teal);margin-bottom:8px}
 
   /* liste kutusundaki form ve rozetler koyu zeminde */
   .join{border-top:0}
@@ -223,7 +221,7 @@
   .ft{display:grid;grid-template-columns:4fr 5fr 3fr;gap:48px}
   .ft .logo{font-size:28px} .ft .logo img{width:34px;height:34px;border-radius:9px}
   .ft .tag{font:italic 500 22px/1.2 var(--display);color:var(--ink);margin:12px 0 24px}
-  .ft .lbl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+  .ft .lbl{font-size:13px;font-weight:600;margin-bottom:10px}
   .ft .store-badges{margin-top:0;flex-wrap:wrap}
   .ft nav a{display:block;padding:4px 0;color:var(--ink)}
   .ft nav a:hover,.fb a:hover{color:var(--wine);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
@@ -242,8 +240,8 @@
   .lhero .facts{max-width:34em}
   .lbody{background:var(--paper);padding:72px 0 92px}
   .lgrid{display:grid;grid-template-columns:260px minmax(0,46em);gap:72px;align-items:start}
-  .lgrid aside{position:sticky;top:24px;background:var(--cream);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;padding:22px 24px;font-size:15px}
-  .lgrid aside .lbl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .lgrid aside{position:sticky;top:calc(var(--hh) + 24px);background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:22px 24px;font-size:15px}
+  .lgrid aside .lbl{font-size:13px;font-weight:600;color:var(--teal);margin-bottom:6px}
   .lgrid aside strong{display:block;font:600 24px/1.15 var(--display);color:var(--ink)}
   .lgrid aside strong+p{color:var(--muted);margin-bottom:22px}
   .lgrid aside a{color:var(--wine);font-weight:600;overflow-wrap:anywhere}
@@ -257,7 +255,7 @@
   .ls li{padding-left:6px;margin-bottom:10px}
   .ls li::marker{color:var(--gold)}
   .ls a{color:var(--wine);font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
-  .sform{margin-top:44px;background:var(--cream);border:1px solid var(--line);border-left:4px solid var(--wine);border-radius:0 10px 10px 0;padding:32px 34px}
+  .sform{margin-top:44px;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:32px 34px}
   .sform h2{font-size:32px;line-height:1.1}
   .sform>p{color:var(--muted);font-size:15px;margin:10px 0 22px}
   .sform form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -290,7 +288,7 @@
     .menu svg{width:20px;height:20px}
     .topbar.open nav{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:4px 28px 12px;box-shadow:0 24px 40px -26px rgba(12,56,51,.5)}
     .topbar.open nav a{padding:13px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px}
-    .topbar.open nav a:last-child,.topbar.open nav a:nth-last-child(2){border-bottom:0}
+    .topbar.open nav a:last-child,.topbar.open nav a:has(+ .navcta){border-bottom:0}
     .ch{flex-direction:column;align-items:flex-start;gap:12px}
     .feat,.cat.flip .feat{grid-template-columns:1fr;gap:20px}
     .cat.flip .feat figure{order:0}

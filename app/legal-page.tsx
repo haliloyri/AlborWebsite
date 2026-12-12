@@ -8,6 +8,7 @@ import { legalCopy, type LegalPageKind } from "./legal-copy";
 import { refundCopy } from "./refund/copy";
 import { homePath, localizedPath } from "./locale-paths";
 import { translations, type Locale } from "./translations";
+import { useScrolled } from "./use-scrolled";
 
 const routes: Record<LegalPageKind, string> = {
   privacy: "/privacy",
@@ -27,21 +28,28 @@ function routeFor(kind: LegalPageKind, locale: Locale) {
 /* Ana sayfanın üst çubuğu: logo, yasal sayfalar, dil seçici, "Listeye yazıl". path: dil değişince gidilecek sayfanın kökü. */
 export function LegalHeader({ locale, active, path }: { locale: Locale; active: LegalPageKind | "refund"; path: string }) {
   const copy = legalCopy[locale];
+  const [menu, setMenu] = useState(false);
+  const scrolled = useScrolled();
   const changeLocale = (next: Locale) => {
     if (next !== locale) window.location.assign(localizedPath(path, next));
   };
 
   return (
+    <div className={`topbar ${scrolled ? "scrolled" : ""} ${menu ? "open" : ""}`}>
     <header className="top wrap">
       <a className="logo" href={homePath(locale)} aria-label={copy.back}><Logo /></a>
-      <nav aria-label="Legal pages">
+      <nav id="legalnav" aria-label="Legal pages">
         {(Object.keys(routes) as LegalPageKind[]).map((item) => (
           <a className={item === active ? "on" : ""} aria-current={item === active ? "page" : undefined} href={routeFor(item, locale)} key={item}>{copy.nav[item]}</a>
         ))}
       </nav>
       <LangSelect locale={locale} label={copy.language} onChange={changeLocale} />
       <a className="btn" href={`${homePath(locale)}#download`}>{homeLocales[locale].ui.nav.cta}</a>
+      <button className="menu" type="button" aria-label={translations[locale].nav.menu} aria-expanded={menu} aria-controls="legalnav" onClick={() => setMenu(!menu)}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{menu ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
+      </button>
     </header>
+    </div>
   );
 }
 

@@ -32,8 +32,8 @@
 
   /* message and lesson: the dominant block, above the narrative */
   .takeaway{display:grid;gap:12px;margin:40px 0 64px}
-  .takeaway .k{font:700 12px/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
-  .mesaj{background:color-mix(in srgb,var(--c) 9%,var(--paper));border-left:5px solid var(--c);border-radius:0 8px 8px 0;padding:24px 28px 28px}
+  .takeaway .k{font:600 13px/1.6 var(--sans);margin-bottom:8px}
+  .mesaj{padding:0 0 12px}
   .mesaj .k{color:var(--c)}
   .mesaj .v{font:italic 500 28px/1.25 var(--display);color:var(--ink)}
   .ders{background:var(--wine-dark);color:#fdf3da;border-radius:8px;padding:24px 28px 28px}
@@ -80,8 +80,8 @@
   .st h3 a:hover{text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:5px}
   .st .oz{font-size:15.5px}
   .st dl{margin:20px 0 0;display:grid;gap:10px}
-  .st dl div{padding:14px 18px 16px}
-  .st dt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .st .ders{padding:14px 18px 16px}
+  .st dt{font-size:13px;font-weight:600;margin-bottom:6px}
   .st dd{margin:0}
   .st .mesaj dt{color:var(--c)}
   .st .mesaj dd{font:italic 500 22px/1.25 var(--display);color:var(--ink)}
@@ -95,7 +95,7 @@
   }
   @media (max-width:560px){
     .cwrap{padding:0 18px}
-    .mesaj,.ders{padding:20px 20px 22px}
+    .ders{padding:20px 20px 22px}
     .st h3{font-size:26px}
     .mesaj .v{font-size:24px}
     .narrative{font-size:17px}
