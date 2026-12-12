@@ -105,3 +105,30 @@ test("cleanTopicName: baştaki emoji ve boşluk gider", () => {
   assert.equal(cleanTopicName("Sağlık"), "Sağlık");
   assert.equal(cleanTopicName("İletişim"), "İletişim");
 });
+
+test("slugify: kesme işaretleri tire olmaz", () => {
+  assert.equal(slugify("Ronald Read's Secret"), "ronald-reads-secret");
+  assert.equal(slugify("Ronald Read’in Sırrı"), "ronald-readin-sirri");
+  assert.equal(slugify("Read‘s ʼx"), "reads-x");
+});
+
+test("buildStory: paragraf ortasındaki ##vurgu## işaretli run olur", () => {
+  const content = P1.replace("Birinci paragraf **kalın** sözle.", "Önce. ##Orta **kalın** cümle.## Sonra.");
+  const s = buildStory({ id: 5, title: "B", description: "Ö", content }, markup);
+  assert.deepEqual(s.blocks[1].runs, [
+    { text: "Önce. " },
+    { text: "Orta ", mark: true },
+    { text: "kalın", bold: true, mark: true },
+    { text: " cümle.", mark: true },
+    { text: " Sonra." },
+  ]);
+  assert.ok(!JSON.stringify(s).includes("##"));
+});
+
+test("planFiles: çıktıda kalan işaret hata verir", () => {
+  for (const planted of ["Başlık ## x", "Başlık $$ x", "Başlık && x", "Başlık %% x", "Başlık @@ x", "Başlık ~~ x", "Başlık [[story]] x"]) {
+    const input = fixture();
+    input.candidates[3].rows.en.title = planted;
+    assert.throws(() => planFiles(input, markup), /işaret/, planted);
+  }
+});

@@ -8,6 +8,7 @@ export function Runs({ runs }: { runs: Run[] }) {
     let node: ReactNode = run.text;
     if (run.italic) node = <em>{node}</em>;
     if (run.bold) node = <strong>{node}</strong>;
+    if (run.mark) node = <mark>{node}</mark>;
     return <span key={i}>{node}</span>;
   });
 }

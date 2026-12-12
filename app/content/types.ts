@@ -1,6 +1,6 @@
 import type { Locale } from "../translations";
 
-export type Run = { text: string; bold?: boolean; italic?: boolean };
+export type Run = { text: string; bold?: boolean; italic?: boolean; mark?: boolean };
 export type Block =
   | { type: "p" | "highlight" | "quote" | "bullet"; runs: Run[] }
   | { type: "contrast"; before: string; after: string };

@@ -4,6 +4,7 @@ const TOPICS = ["finance", "psychology", "leadership", "health", "growth", "scie
 export function slugify(text) {
   const s = String(text)
     .toLowerCase()
+    .replace(/['’‘ʼ]/g, "")
     .replace(/i̇/g, "i")
     .replace(/[ığüşöçäßñ]/g, (ch) => MAP[ch])
     .normalize("NFD")
@@ -20,13 +21,18 @@ export function cleanTopicName(name) {
 
 const decodeText = (v) => (typeof v === "string" ? v : new TextDecoder("utf-8").decode(v));
 
+/* The app parser treats ##…## as a block only at the start of a line; a pair inside a paragraph
+   becomes highlighted runs here. An unpaired ## stays literal and is caught by assertNoMarkers. */
 function toRuns(text, markup) {
-  return markup.parseInline(text).map((r) => {
-    const run = { text: r.text };
-    if (r.bold) run.bold = true;
-    if (r.italic) run.italic = true;
-    return run;
-  });
+  return String(text).split(/##(.+?)##/s).flatMap((part, i) =>
+    markup.parseInline(part).map((r) => {
+      const run = { text: r.text };
+      if (r.bold) run.bold = true;
+      if (r.italic) run.italic = true;
+      if (i % 2 === 1) run.mark = true;
+      return run;
+    })
+  );
 }
 
 export function buildStory(row, markup) {
@@ -103,6 +109,14 @@ export function assertNoLocked(json, content, markup) {
   }
 }
 
+const MARKER_RE = /##|\$\$|&&|%%|@@|~~|\[\[(?:open|story|lessons|reflect|use|pocket)\]\]/;
+
+/* Hikâye işaretlerinden biri çıktıda kalmışsa fırlatır. */
+export function assertNoMarkers(text, where) {
+  const m = MARKER_RE.exec(text);
+  if (m) throw new Error(`${where}: çıktıda işaret kaldı (${m[0]}): …${text.slice(Math.max(0, m.index - 30), m.index + 30)}…`);
+}
+
 const LOCALES = ["tr", "en", "es", "de"];
 
 /* Anahtarlar sıralı, girintisiz; diziler anlamlı sırasında kalır. */
@@ -157,5 +171,6 @@ export function planFiles({ candidates, selection, showcase }, markup) {
     files.set(`${lang}/index.json`, toFile({ topics: ordered, slugs }));
     counts[lang] = Object.fromEntries(ordered.map((t) => [t.key, t.stories.length]));
   }
+  for (const [rel, text] of files) assertNoMarkers(text, rel);
   return { files, counts };
 }
