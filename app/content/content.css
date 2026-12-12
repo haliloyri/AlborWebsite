@@ -8,8 +8,10 @@
   .cwrap{width:100%;max-width:820px;margin:0 auto;padding:0 24px}
 
   /* top bar and footer */
-  .ctop{border-bottom:1px solid var(--line);padding:16px 0}
-  .logo{display:inline-flex;align-items:center;gap:11px;font:600 30px/1 var(--display);color:var(--wine-dark)}
+  .ctop{position:sticky;top:0;z-index:10;background:var(--cream);border-bottom:1px solid var(--line);padding:12px 0}
+  .ctop .cwrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .ctop .btn{margin-top:0;padding:13px 16px;font-size:14px}
+  .logo{display:inline-flex;align-items:center;gap:11px;font:italic 700 30px/1 var(--font-brand),var(--display);letter-spacing:-.02em;color:var(--wine-dark)}
   .cfoot{margin-top:auto;background:var(--paper);border-top:2px solid var(--gold);padding:28px 0;font-size:14px;color:var(--muted)}
   .cfoot .cwrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
   .cfoot nav{display:flex;flex-wrap:wrap;gap:6px 18px}
@@ -30,7 +32,7 @@
 
   /* message and lesson: the dominant block, above the narrative */
   .takeaway{display:grid;gap:12px;margin:40px 0 64px}
-  .takeaway .k{font:700 11.5px/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .takeaway .k{font:700 12px/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
   .mesaj{background:color-mix(in srgb,var(--c) 9%,var(--paper));border-left:5px solid var(--c);border-radius:0 8px 8px 0;padding:24px 28px 28px}
   .mesaj .k{color:var(--c)}
   .mesaj .v{font:italic 500 28px/1.25 var(--display);color:var(--ink)}
@@ -61,7 +63,7 @@
   .in-app ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
   .in-app li{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);color:var(--muted)}
   .in-app li svg{flex:none;color:var(--c)}
-  .in-app li .k{flex:none;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .in-app li .k{flex:none;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
   .btn{display:inline-block;margin-top:26px;background:var(--wine);color:#fdf9ee;font:600 15px/1 var(--sans);padding:15px 22px;border-radius:6px;transition:background .2s}
   .btn:hover{background:var(--wine-dark)}
   .more{display:inline-block;margin:40px 0 72px;font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
@@ -79,7 +81,7 @@
   .st .oz{font-size:15.5px}
   .st dl{margin:20px 0 0;display:grid;gap:10px}
   .st dl div{padding:14px 18px 16px}
-  .st dt{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .st dt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
   .st dd{margin:0}
   .st .mesaj dt{color:var(--c)}
   .st .mesaj dd{font:italic 500 22px/1.25 var(--display);color:var(--ink)}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Fraunces } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 
@@ -13,6 +13,14 @@ const sans = DM_Sans({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
+});
+
+/* Yalnız "Albor" adı için */
+const brand = Fraunces({
+  variable: "--font-brand",
+  subsets: ["latin"],
+  weight: ["700"],
+  style: ["italic"],
 });
 
 export function generateMetadata(): Metadata {
@@ -42,5 +50,5 @@ export function generateMetadata(): Metadata {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Set by worker/index.ts from the URL.
   const lang = (await headers()).get("x-albor-locale") ?? "en";
-  return <html lang={lang}><body className={`${display.variable} ${sans.variable}`}>{children}</body></html>;
+  return <html lang={lang}><body className={`${display.variable} ${sans.variable} ${brand.variable}`}>{children}</body></html>;
 }

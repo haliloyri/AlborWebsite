@@ -5,32 +5,17 @@ export const es: HomeLocale = {
     strip: { text: "Albor llegará pronto a App Store y Google Play.", link: "Avísame cuando salga" },
     nav: { topics: "Temas", cards: "Final de la historia", app: "La app", day: "Un día con Albor", cta: "Apúntate a la lista" },
     hero: {
-      kicker: "Una historia cada día",
-      titleStart: "Cada día, de un libro,",
-      struck: "un resumen",
-      em: "una pregunta",
-      titleEnd: "",
-      lead: "Albor cuenta las ideas de los grandes libros en historias cortas. Cada historia termina con una pregunta sobre tu propia semana. La acompaña una frase lista para usar ese mismo día en una reunión o en casa.",
+      title: "Ideas para el día a día, contadas como historias.",
+      lead: "Albor es una app que cuenta historias breves sacadas de libros y de hechos reales. Cada historia termina con un mensaje y una lección que puedes probar ese mismo día.",
+      slogans: ["¿Qué te deja esta historia?", "Hay ideas que entran mejor por una historia.", "A veces, una historia te da justo en qué pensar.", "Historias breves para mirar lo cotidiano de otra manera."],
       primary: "Apúntate a la lista de acceso anticipado",
       secondary: "Mira historias de ejemplo",
-      facts: [["10", "temas"], ["Frases listas:", "reunión, cara a cara, familia, vida social"], ["", "Lee o escucha"], ["", "Turco, inglés, alemán, español"]],
-      sampleLabel: "Historia de ejemplo",
-      sampleAria: "Historias de ejemplo",
-      questionLabel: "La pregunta que te deja la historia",
-      questions: [
-        "¿Cuándo fue la última vez que pediste la condición en la que eres fuerte?",
-        "¿Qué parte de lo que ganaste este mes apartaste para ti?",
-        "¿Cuándo fue la última vez que sentiste curiosidad por algo que no te iba a servir para nada?",
-        "¿En qué lugar nadie puede interrumpirte?",
-        "¿Qué puedes mejorar un uno por ciento en tu rutina de hoy?",
-      ],
     },
     toc: {
-      title: "Diez temas, treinta historias de ejemplo",
+      title: "Diez temas, una historia de cada uno",
       sub: "Cada historia trae un resumen corto y dos líneas destacadas: el mensaje y la lección. En Albor, esas dos son las que se te van a quedar.",
-      count: "10 temas",
     },
-    cat: { count: "3 historias de ejemplo", message: "Mensaje", lesson: "Lección", imageAlt: "Ilustración de {title}" },
+    cat: { message: "Mensaje", lesson: "Lección", imageAlt: "Ilustración de {title}" },
     end: {
       title: "Cada historia termina con cuatro tarjetas",
       sub: "Ya leíste la historia. Estas tarjetas la conectan con tu día.",
@@ -52,7 +37,6 @@ export const es: HomeLocale = {
     app: {
       title: "Pantallas de la app",
       sub: "Cinco pantallas, de la elección de temas a la página de progreso.",
-      count: "5 pantallas",
       screens: [
         { title: "Elige tus temas", body: "Marca al menos dos temas. Tu plan se arma a partir de ellos.", alt: "Pantalla de selección de temas" },
         { title: "Las historias de hoy", body: "La selección del día y el punto donde lo dejaste están en la pantalla de inicio.", alt: "Pantalla de inicio" },
@@ -64,7 +48,6 @@ export const es: HomeLocale = {
     day: {
       title: "Un día con Albor",
       sub: "Un martes de ejemplo.",
-      count: "Cuatro momentos",
       storyLabel: "La historia del día",
       lessonLabel: "Lección",
       moments: [

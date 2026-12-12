@@ -6,26 +6,17 @@ export type HomeCopy = {
   strip: { text: string; link: string };
   nav: { topics: string; cards: string; app: string; day: string; cta: string };
   hero: {
-    kicker: string;
-    /* Başlık: titleStart <üstü çizili struck> <vurgulu em> titleEnd */
-    titleStart: string;
-    struck: string;
-    em: string;
-    titleEnd: string;
+    /* Sabit başlık ve ürünü anlatan tek cümle */
+    title: string;
     lead: string;
+    /* Her açılışta biri rastgele seçilir, başlığın altında durur */
+    slogans: string[];
     primary: string;
     secondary: string;
-    /* [kalın kısım, düz kısım] */
-    facts: [string, string][];
-    sampleLabel: string;
-    sampleAria: string;
-    questionLabel: string;
-    /* Hero'da dönen beş hikâyenin soruları, home/data.ts içindeki heroPicks sırasıyla */
-    questions: string[];
   };
-  toc: { title: string; sub: string; count: string };
+  toc: { title: string; sub: string };
   /* imageAlt içinde {title} hikâye başlığıyla değişir */
-  cat: { count: string; message: string; lesson: string; imageAlt: string };
+  cat: { message: string; lesson: string; imageAlt: string };
   end: {
     title: string;
     sub: string;
@@ -37,11 +28,10 @@ export type HomeCopy = {
     use: { name: string; note: string; contexts: { tab: string; situation: string; line: string }[] };
     pocket: { name: string; note: string; body: string };
   };
-  app: { title: string; sub: string; count: string; screens: { title: string; body: string; alt: string }[] };
+  app: { title: string; sub: string; screens: { title: string; body: string; alt: string }[] };
   day: {
     title: string;
     sub: string;
-    count: string;
     storyLabel: string;
     lessonLabel: string;
     moments: { time: string; title: string; body: string }[];

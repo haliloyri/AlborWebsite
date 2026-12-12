@@ -5,7 +5,7 @@ type ScreenshotName = (typeof screenshotNames)[number];
 
 function screenshotsFor(locale: Locale): Record<ScreenshotName, string> {
   return Object.fromEntries(
-    screenshotNames.map((name) => [name, `/screenshots/${name}_${locale}.png`]),
+    screenshotNames.map((name) => [name, `/screenshots/${locale}/${name}.png`]),
   ) as Record<ScreenshotName, string>;
 }
 

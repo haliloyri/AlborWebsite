@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import "./home.css";
-import { categories, dayPick, endPick, heroPicks, homeLocales } from "./home/data";
+import { categories, dayPick, endPick, homeLocales } from "./home/data";
 import { EndCards } from "./home/end-cards";
-import { HeroCard } from "./home/hero-card";
-import { TopicIndex, Topics } from "./home/topics";
+import { HeroStage } from "./home/hero-stage";
+import { Topics } from "./home/topics";
 import { LangSelect } from "./lang-select";
 import { homePath, localizedPath } from "./locale-paths";
 import { siteConfig } from "./site-config";
@@ -39,14 +39,14 @@ function StoreIcon({ store }: { store: "apple" | "google-play" }) {
   );
 }
 
-function StoreBadges({ locale, inverse = false }: { locale: Locale; inverse?: boolean }) {
+function StoreBadges({ locale }: { locale: Locale }) {
   const copy = translations[locale].store;
   const stores = [
     { id: "apple" as const, label: "App Store", overline: copy.appStoreOverline },
     { id: "google-play" as const, label: "Google Play", overline: copy.googlePlayOverline },
   ];
   return (
-    <div className={`store-badges ${inverse ? "inverse" : ""}`} aria-label={copy.aria}>
+    <div className="store-badges" aria-label={copy.aria}>
       {stores.map((store) => (
         <button className="store-badge" key={store.label} title={copy.coming} disabled aria-disabled="true">
           <StoreIcon store={store.id} />
@@ -60,6 +60,8 @@ function StoreBadges({ locale, inverse = false }: { locale: Locale; inverse?: bo
 export default function Home({ initialLocale = siteConfig.defaultLocale }: { initialLocale?: Locale }) {
   const [locale] = useState<Locale>(initialLocale);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const root = useRef<HTMLElement>(null);
   const copy = translations[locale];
   const { ui, categories: topics } = homeLocales[locale];
@@ -70,7 +72,10 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
     const meta = categories[c].stories[s];
     return { ...story, image: meta.image, alt: ui.cat.imageAlt.replace("{title}", story.title), category: topics[c].name, source: `${story.book} · ${meta.author}`, color: categories[c].color };
   };
-  const heroStories = heroPicks.map((pick, index) => ({ ...storyAt(pick), question: ui.hero.questions[index] }));
+  const bubbles = useMemo(
+    () => topics.flatMap((topic) => topic.stories.flatMap((story) => [{ kind: "message" as const, label: ui.cat.message, text: story.message }, { kind: "lesson" as const, label: ui.cat.lesson, text: story.lesson }])),
+    [topics, ui.cat],
+  );
   const dayStory = storyAt(dayPick);
 
   useEffect(() => {
@@ -89,6 +94,14 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
     return () => reveal.disconnect();
   }, []);
 
+  /* Yapışkan başlık: kaydırınca alt çizgi gelir, telefonda logo küçülür. */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const changeLocale = (next: Locale) => {
     if (next !== locale) window.location.assign(homePath(next));
   };
@@ -97,33 +110,28 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
     <main className="home" ref={root} id="top">
       <a className="strip" href="#download">{ui.strip.text} <u>{ui.strip.link}</u></a>
 
-      <header className="top wrap">
-        <a className="logo" href={`${homePath(locale)}#top`} aria-label="Albor"><Logo /></a>
-        <nav aria-label={copy.nav.aria}>
-          <a href="#topics">{ui.nav.topics}</a><a href="#cards">{ui.nav.cards}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a>
-        </nav>
-        <LangSelect locale={locale} label={copy.nav.language} onChange={changeLocale} />
-        <a className="btn" href="#download">{ui.nav.cta}</a>
-      </header>
+      <div className={`topbar ${scrolled ? "scrolled" : ""} ${menu ? "open" : ""}`}>
+        <header className="top wrap center">
+          <a className="logo" href={`${homePath(locale)}#top`} aria-label="Albor"><Logo /></a>
+          <nav id="mainnav" aria-label={copy.nav.aria} onClick={() => setMenu(false)}>
+            <a href="#cards">{ui.nav.cards}</a><a href="#topics">{ui.nav.topics}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a><a className="navcta" href="#download">{ui.nav.cta}</a>
+          </nav>
+          <LangSelect locale={locale} label={copy.nav.language} onChange={changeLocale} />
+          <a className="btn" href="#download">{ui.nav.cta}</a>
+          <button className="menu" type="button" aria-label={copy.nav.menu} aria-expanded={menu} aria-controls="mainnav" onClick={() => setMenu(!menu)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{menu ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
+          </button>
+        </header>
+      </div>
 
-      <section className="hero wrap">
-        <div>
-          <p className="kicker">{ui.hero.kicker}</p>
-          <h1>{ui.hero.titleStart} <s>{ui.hero.struck}</s> <em>{ui.hero.em}</em> {ui.hero.titleEnd}</h1>
-          <p className="lead">{ui.hero.lead}</p>
-          <a className="btn" href="#download">{ui.hero.primary}</a><a className="more" href="#topics">{ui.hero.secondary}</a>
-          <p className="facts">{ui.hero.facts.map(([bold, text]) => <span key={bold + text}>{bold && <b>{bold} </b>}{text}</span>)}</p>
-        </div>
-        <HeroCard picks={heroStories} label={ui.hero.sampleLabel} aria={ui.hero.sampleAria} questionLabel={ui.hero.questionLabel} />
-      </section>
+      <HeroStage title={ui.hero.title} lead={ui.hero.lead} slogans={ui.hero.slogans} bubbles={bubbles} primary={ui.hero.primary} secondary={ui.hero.secondary} />
 
-      <TopicIndex copy={topics} ui={ui.toc} />
-      <Topics locale={locale} copy={topics} ui={ui.cat} />
       <EndCards ui={ui.end} sample={storyAt(endPick)} />
+      <Topics locale={locale} copy={topics} head={ui.toc} ui={ui.cat} />
 
       <section className="app" id="app">
         <div className="wrap">
-          <header className="sh rv"><div><h2>{ui.app.title}</h2><p className="sub">{ui.app.sub}</p></div><span className="cnt">{ui.app.count}</span></header>
+          <header className="sh rv"><div><h2>{ui.app.title}</h2><p className="sub">{ui.app.sub}</p></div></header>
           <div className="screens">
             {ui.app.screens.map((screen, index) => (
               <div className="ph rv" style={delay(index)} key={screen.title}>
@@ -138,7 +146,7 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
 
       <section className="day" id="day" style={{ "--c": dayStory.color } as CSSProperties}>
         <div className="wrap">
-          <header className="sh rv"><div><h2>{ui.day.title}</h2><p className="sub">{ui.day.sub}</p></div><span className="cnt">{ui.day.count}</span></header>
+          <header className="sh rv"><div><h2>{ui.day.title}</h2><p className="sub">{ui.day.sub}</p></div></header>
           <div className="daygrid">
             <article className="endstory rv">
               <div className="lbl"><span>{ui.day.storyLabel}</span><span>{dayStory.category}</span></div>
@@ -166,11 +174,11 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
 
       <section className="faq" id="faq">
         <div className="wrap">
-          <header className="sh rv"><div><h2>{copy.faq.titleStart} <em>{copy.faq.titleEm}</em></h2><p className="sub">{copy.faq.body}</p></div><span className="cnt">{copy.faq.kicker}</span></header>
+          <header className="sh rv"><div><h2>{copy.faq.titleStart} {copy.faq.titleEm}</h2></div></header>
           <div className="acc">
             {copy.faq.items.map(([question, answer], index) => (
               <div className={`qa ${openFaq === index ? "open" : ""}`} key={question}>
-                <button aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><i>{two(index + 1)}</i><span>{question}</span><b aria-hidden="true">+</b></button>
+                <button aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)}><span>{question}</span><b aria-hidden="true">+</b></button>
                 <div className="ans"><p>{answer}</p></div>
               </div>
             ))}
@@ -182,8 +190,7 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
         <div className="wrap">
           <div className="cbox rv">
             <div>
-              <p className="lbl">{copy.community.eyebrow}</p>
-              <h2>{copy.community.titleStart} <em>{copy.community.titleEm}</em></h2>
+              <h2>{copy.community.titleStart} {copy.community.titleEm}</h2>
               <p>{copy.community.body}</p>
             </div>
             <div>
@@ -199,11 +206,9 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
           <div className="jbox rv">
             <img src="/albor-brand-mark-v2.png" alt="" width="132" height="132" />
             <div>
-              <p className="lbl">{copy.download.eyebrow}</p>
-              <h2>{copy.download.titleStart} <em>{copy.download.titleEm}</em></h2>
+              <h2>{copy.download.titleStart} {copy.download.titleEm}</h2>
               <p>{copy.download.body}</p>
               <WaitlistForm locale={locale} copy={copy.waitlist} />
-              <StoreBadges locale={locale} inverse />
             </div>
           </div>
         </div>
@@ -213,7 +218,7 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
         <div className="wrap">
           <div className="ft">
             <div><a className="logo" href={`${homePath(locale)}#top`} aria-label="Albor"><Logo /></a><p className="tag">{ui.footer.tagline}</p><p className="lbl">{copy.footer.coming}</p><StoreBadges locale={locale} /></div>
-            <div><p className="lbl">{ui.footer.topics}</p><nav className="fcats" aria-label={ui.footer.topics}>{categories.map((category, index) => <a href={`#topic-${category.key}`} style={{ "--c": category.color } as CSSProperties} key={category.key}><i>{two(index + 1)}</i>{topics[index].name}</a>)}</nav></div>
+            <div><p className="lbl">{ui.footer.topics}</p><nav className="fcats" aria-label={ui.footer.topics}>{categories.map((category, index) => <a href={`#topic-${category.key}`} key={category.key}>{topics[index].name}</a>)}</nav></div>
             <div><p className="lbl">{ui.footer.page}</p><nav aria-label={ui.footer.page}><a href="#cards">{ui.nav.cards}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a><a href="#community">{copy.nav.community}</a></nav></div>
           </div>
           <div className="fb"><span>© {new Date().getFullYear()} Albor</span><span className="legal"><a href={localizedPath("/privacy", locale)}>{copy.legal.privacy}</a><a href={localizedPath("/terms", locale)}>{copy.legal.terms}</a><a href={localizedPath("/refund", locale)}>{copy.legal.refund}</a><a href={localizedPath("/support", locale)}>{copy.legal.support}</a></span></div>

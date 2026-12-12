@@ -15,7 +15,7 @@
   --shadow: 0 28px 70px rgba(12, 56, 51, 0.16);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+html { scroll-behavior: smooth; scroll-padding-top: 128px; }
 body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--font-sans), sans-serif; -webkit-font-smoothing: antialiased; }
 body, button, a { font-family: var(--font-sans), sans-serif; }
 a { color: inherit; text-decoration: none; }
@@ -32,7 +32,7 @@ h1 em, h2 em { color: var(--wine); font-style: italic; font-weight: 500; }
 .store-badge { min-width: 142px; height: 48px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); padding: 0 14px; border-radius: 12px; background: rgba(255,255,255,.52); color: #2b3d3a; }
 .store-badge:disabled { cursor: not-allowed; opacity: .72; }
 .store-badge small, .store-badge strong { display: block; line-height: 1.05; }
-.store-badge small { font-size: 11px; opacity: .72; margin-bottom: 3px; }
+.store-badge small { font-size: 12px; opacity: .72; margin-bottom: 3px; }
 .store-badge strong { font-size: 13px; }
 .store-icon { width: 22px; height: 22px; flex: 0 0 22px; display: block; }
 .store-icon-apple { color: var(--ink); }
@@ -46,7 +46,7 @@ h2 { font: 600 clamp(43px, 4.7vw, 66px)/1.01 var(--font-display), serif; letter-
 .waitlist-email input:focus { border-color: #fed585; background: rgba(255,255,255,.13); }
 .waitlist-form .button { min-height: 58px; border: 0; cursor: pointer; }
 .waitlist-form .button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
-.waitlist-consent { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 10px; padding: 0 8px; color: rgba(255,255,255,.68); font-size: 11px; line-height: 1.5; }
+.waitlist-consent { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 10px; padding: 0 8px; color: rgba(255,255,255,.68); font-size: 13px; line-height: 1.5; }
 .waitlist-consent input { width: 15px; height: 15px; margin: 1px 0 0; accent-color: #fed585; flex: 0 0 auto; }
 .waitlist-consent a { color: #fed585; text-decoration: underline; text-underline-offset: 3px; }
 .waitlist-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -54,8 +54,6 @@ h2 { font: 600 clamp(43px, 4.7vw, 66px)/1.01 var(--font-display), serif; letter-
 .waitlist-message { grid-column: 1 / -1; min-height: 20px; margin: 0; color: rgba(255,255,255,.74); font-size: 12px; text-align: center; }
 .waitlist-message.success, .waitlist-message.duplicate { color: #cfe7d7; }
 .waitlist-message.error, .waitlist-message.verification { color: #ffd2c7; }
-.store-badges.inverse .store-badge { border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: white; }
-.store-badges.inverse .store-icon-apple { color: white; }
 footer { background: var(--warm); padding: 75px 0 28px; }
 @media (max-width: 470px) {
   .store-badge { min-width: 0; flex: 1; padding-inline: 10px; }

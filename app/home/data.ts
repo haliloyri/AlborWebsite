@@ -67,9 +67,6 @@ export const categories = base.map((category) => ({
   stories: category.stories.map((story) => ({ ...story, storyId: storyIds[story.image] })),
 }));
 
-/* Hero'da sırayla dönen hikâyeler: [konu sırası, hikâye sırası] */
-export const heroPicks = [[4, 0], [2, 1], [5, 1], [8, 1], [9, 1]] as const;
-
 /* "Albor'la bir gün" bölümündeki günün hikâyesi */
 export const dayPick = [0, 1] as const;
 

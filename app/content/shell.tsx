@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { categories } from "../home/data";
+import { categories, homeLocales } from "../home/data";
 import { homePath, localizedPath } from "../locale-paths";
 import { translations, type Locale } from "../translations";
 import { contentUi } from "./ui";
@@ -23,6 +23,7 @@ export function ContentShell({ locale, color, children }: { locale: Locale; colo
       <header className="ctop">
         <div className="cwrap">
           <a className="logo" href={homePath(locale)}><img src="/albor-brand-mark-v2.png" alt="" width="40" height="40" />Albor</a>
+          <a className="btn" href={`${homePath(locale)}#download`}>{homeLocales[locale].ui.nav.cta}</a>
         </div>
       </header>
       <main className="cwrap">{children}</main>
