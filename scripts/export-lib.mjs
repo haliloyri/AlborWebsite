@@ -13,6 +13,11 @@ export function slugify(text) {
   return s.slice(0, 80).replace(/-+$/, "");
 }
 
+/* The DB's English category names carry an emoji prefix ("💪 Health"): drop leading pictographs and spaces. */
+export function cleanTopicName(name) {
+  return name.replace(/^[\p{Extended_Pictographic}\p{Regional_Indicator}\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}\uFE0F\u200D\s]+/u, "");
+}
+
 const decodeText = (v) => (typeof v === "string" ? v : new TextDecoder("utf-8").decode(v));
 
 function toRuns(text, markup) {
@@ -127,7 +132,7 @@ export function planFiles({ candidates, selection, showcase }, markup) {
     }
     const urls = Object.fromEntries(LOCALES.map((l) => [l, `/${l}/stories/${id}-${parts[l].slug}`]));
     for (const lang of LOCALES) {
-      const story = { ...parts[lang], book: c.books[lang], author: c.author, year: c.year, topic: c.topic, topicName: c.topicNames[lang], urls };
+      const story = { ...parts[lang], book: c.books[lang], author: c.author, year: c.year, topic: c.topic, topicName: cleanTopicName(c.topicNames[lang]), urls };
       if (imageById.has(id)) story.image = imageById.get(id);
       assertNoLocked(JSON.stringify(story), c.rows[lang].content, markup);
       built[lang][id] = story;
@@ -144,7 +149,7 @@ export function planFiles({ candidates, selection, showcase }, markup) {
       const story = built[lang][id];
       files.set(`${lang}/stories/${id}.json`, toFile(story));
       slugs[id] = story.slug;
-      if (!topics.has(c.categoryId)) topics.set(c.categoryId, { key: c.topic, name: c.topicNames[lang], stories: [] });
+      if (!topics.has(c.categoryId)) topics.set(c.categoryId, { key: c.topic, name: cleanTopicName(c.topicNames[lang]), stories: [] });
       const { id: sid, slug, title, summary, message, lessonTitle, book, author, image } = story;
       topics.get(c.categoryId).stories.push({ id: sid, slug, title, summary, message, lessonTitle, book, author, ...(image ? { image } : {}) });
     }

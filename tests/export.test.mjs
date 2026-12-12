@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { slugify, buildStory, validateSelection, assertNoLocked, planFiles } from "../scripts/export-lib.mjs";
+import { slugify, buildStory, validateSelection, assertNoLocked, planFiles, cleanTopicName } from "../scripts/export-lib.mjs";
 
 const markup = await import("../../Spark/src/utils/storyMarkup.js");
 
@@ -96,4 +96,12 @@ test("planFiles: bozuk seçim kural cümlesiyle hata verir", () => {
   const input = fixture();
   input.selection = input.selection.slice(1);
   assert.throws(() => planFiles(input, markup), /100 hikâye olmalı, 99 var/);
+});
+
+test("cleanTopicName: baştaki emoji ve boşluk gider", () => {
+  assert.equal(cleanTopicName("💪 Health"), "Health");
+  assert.equal(cleanTopicName("🏴 Leadership"), "Leadership");
+  assert.equal(cleanTopicName("⏳ History"), "History");
+  assert.equal(cleanTopicName("Sağlık"), "Sağlık");
+  assert.equal(cleanTopicName("İletişim"), "İletişim");
 });
