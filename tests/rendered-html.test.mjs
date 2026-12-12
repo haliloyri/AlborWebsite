@@ -184,6 +184,18 @@ const failingAssets = {
   },
 };
 
+test("bir hikâye sayfası isteği aynı içerik dosyasını bir kez okur", async () => {
+  const seen = [];
+  const counting = {
+    async fetch(request) {
+      seen.push(new URL(request.url).pathname);
+      return env.ASSETS.fetch(request);
+    },
+  };
+  assert.equal((await getWith(counting, TR)).status, 200);
+  assert.deepEqual(seen.filter((p) => p.startsWith("/content/")), ["/content/tr/stories/1701.json"]);
+});
+
 test("içerik okunamazsa 500, 404 değil; site haritası küçülmez", async () => {
   for (const [name, assets] of [["500", failingAssets], ["bağlantı yok", undefined]]) {
     assert.equal((await getWith(assets, TR)).status, 500, `${name}: hikâye`);
