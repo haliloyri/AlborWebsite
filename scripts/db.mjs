@@ -48,6 +48,7 @@ export function loadCandidates(db, markup) {
       id: s.id,
       listNo: s.book_no,
       topic: s.topic,
+      categoryId: s.category_id,
       viralScore: s.viral_score ?? 0,
       author: decode(s.author),
       year: s.publish_year == null ? "" : String(s.publish_year),

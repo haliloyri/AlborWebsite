@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { slugify, buildStory, validateSelection, assertNoLocked } from "../scripts/export-lib.mjs";
+
+const markup = await import("../../Spark/src/utils/storyMarkup.js");
+
+test("slugify: Türkçe ve Almanca harfler", () => {
+  assert.equal(slugify("Basit Bir Kontrol Listesi Kaç Hayat Kurtarabilir?"), "basit-bir-kontrol-listesi-kac-hayat-kurtarabilir");
+  assert.equal(slugify("Größe & Straße — İIığ"), "grosse-strasse-iiig");
+  assert.ok(slugify("a".repeat(200)).length <= 80);
+});
+
+const P1 = [
+  "[[open]]", "Açılış cümlesi.", "",
+  "[[story]]", "Birinci paragraf **kalın** sözle.", "", "##Vurgulu cümle.##", "", "~~Önce :: Sonra~~", "",
+  "[[lessons]]", "$$**İlk ders.** İlk gövde.$$", "", "$$**İkinci ders.** GIZLI_GOVDE$$", "",
+  "[[reflect]]", "&&GIZLI_SORU&&", "",
+  "[[use]]", '%%context:meeting | Durum. :: "GIZLI_REPLIK"%%', "",
+  "[[pocket]]", "@@Cep cümlesi.@@",
+].join("\r\n");
+
+test("buildStory: açık alanlar ve blok sırası", () => {
+  const s = buildStory({ id: 5, title: "Başlık", description: "Özet.", content: P1 }, markup);
+  assert.equal(s.slug, "baslik");
+  assert.equal(s.summary, "Özet.");
+  assert.equal(s.message, "Cep cümlesi.");
+  assert.equal(s.lessonTitle, "İlk ders.");
+  assert.deepEqual(s.lessonBody, [{ text: "İlk gövde." }]);
+  assert.deepEqual(s.moreLessons, ["İkinci ders."]);
+  assert.deepEqual(s.blocks.map((b) => b.type), ["p", "p", "highlight", "contrast"]);
+  assert.deepEqual(s.blocks[1].runs, [{ text: "Birinci paragraf " }, { text: "kalın", bold: true }, { text: " sözle." }]);
+  assert.deepEqual(s.blocks[3], { type: "contrast", before: "Önce", after: "Sonra" });
+});
+
+test("buildStory: kilitli içerik çıktıda yok", () => {
+  const json = JSON.stringify(buildStory({ id: 5, title: "B", description: "Ö", content: P1 }, markup));
+  for (const secret of ["GIZLI_GOVDE", "GIZLI_SORU", "GIZLI_REPLIK"]) assert.ok(!json.includes(secret));
+  assert.doesNotThrow(() => assertNoLocked(json, P1, markup));
+  assert.throws(() => assertNoLocked(json + "GIZLI_SORU", P1, markup));
+});
+
+test("buildStory: P1 olmayan ya da eksik hikâye null", () => {
+  assert.equal(buildStory({ id: 1, title: "B", description: "Ö", content: "Düz metin ##vurgu##" }, markup), null);
+  assert.equal(buildStory({ id: 1, title: "B", description: "Ö", content: P1.replace("@@Cep cümlesi.@@", "") }, markup), null);
+});
+
+test("buildStory: bayt içerik UTF-8 çözülür", () => {
+  const s = buildStory({ id: 5, title: "B", description: "Ö", content: Buffer.from(P1, "utf8") }, markup);
+  assert.equal(s.lessonTitle, "İlk ders.");
+});
+
+test("validateSelection: geçerli liste ve bozulan kurallar", () => {
+  const topics = ["finance", "psychology", "leadership", "health", "growth", "science", "philosophy", "communication", "productivity", "history"];
+  const candidates = topics.flatMap((topic, t) => Array.from({ length: 11 }, (_, i) => ({ id: t * 100 + i, listNo: t * 100 + i, topic })));
+  candidates.push({ id: 5000, listNo: 0, topic: "finance" });            // 0 numaralı kitabın ikinci hikâyesi
+  const good = topics.flatMap((_, t) => Array.from({ length: 10 }, (_, i) => t * 100 + i));
+  assert.deepEqual(validateSelection(good, candidates, [0, 100]), []);
+  assert.equal(validateSelection(good.slice(1), candidates, []).length > 0, true);                    // 99 eleman
+  assert.equal(validateSelection([...good.slice(1), good[1]], candidates, []).length > 0, true);       // yineleme
+  assert.equal(validateSelection([good[0], ...good.slice(2), 5000], candidates, []).length > 0, true); // aynı kitaptan iki
+  assert.equal(validateSelection([...good.slice(1), 110], candidates, []).length > 0, true);           // kategori 9 / 11
+  assert.equal(validateSelection([...good.slice(1), 777777], candidates, []).length > 0, true);        // aday değil
+  assert.equal(validateSelection(good, candidates, [10]).length > 0, true);                            // vitrin dışarıda
+});

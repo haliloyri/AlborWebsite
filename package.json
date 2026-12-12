@@ -12,7 +12,9 @@
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
-    "select": "node scripts/select-stories.mjs --app ../Spark"
+    "select": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/select-stories.mjs --app ../Spark",
+    "export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-content.mjs --app ../Spark",
+    "test:export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/export.test.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
