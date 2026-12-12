@@ -40,6 +40,7 @@ const worker = {
       }, allowedWidths);
     }
 
+    globalThis.__ALBOR_ASSETS = env.ASSETS;
     return handler.fetch(request, env, ctx);
   },
 };

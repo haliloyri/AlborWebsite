@@ -1,87 +1,112 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
+import { registerHooks } from "node:module";
+import { join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
-const developmentPreviewMeta =
-  /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
-const templateRoot = new URL("../", import.meta.url);
-const previewRoot = new URL("../app/_sites-preview/", import.meta.url);
-
-async function render() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  return worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
-  );
-}
-
-test("server-renders the starter loading skeleton", async () => {
-  const response = await render();
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
-
-  const html = await response.text();
-  assert.match(html, developmentPreviewMeta);
-  assert.match(html, /<title>Your site is taking shape<\/title>/i);
-  assert.match(html, /Codex is working/);
-  assert.match(html, /Your site is taking shape/);
-  assert.match(html, /Codex is building the first version/);
-  assert.match(html, /react-loading-skeleton/);
-  assert.match(html, /role="status"/);
+// The waitlist route imports `cloudflare:workers`, which plain Node cannot load: stub it.
+registerHooks({
+  resolve: (specifier, context, next) =>
+    specifier === "cloudflare:workers"
+      ? { url: "data:text/javascript,export const env = {};", shortCircuit: true }
+      : next(specifier, context),
 });
 
-test("keeps the loading skeleton scoped and disposable", async () => {
-  const [preview, css, page, layout, packageJson, files] = await Promise.all([
-    readFile(new URL("SkeletonPreview.tsx", previewRoot), "utf8"),
-    readFile(new URL("preview.css", previewRoot), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readdir(previewRoot),
-  ]);
+const { default: worker } = await import("../dist/server/index.js");
+const clientRoot = fileURLToPath(new URL("../dist/client/", import.meta.url));
 
-  assert.deepEqual(files.sort(), ["SkeletonPreview.tsx", "preview.css"]);
-  assert.match(preview, /from "react-loading-skeleton"/);
-  assert.match(preview, /baseColor="#eceae7"/);
-  assert.match(preview, /highlightColor="#f9f8f6"/);
-  assert.match(preview, /duration=\{2\.8\}/);
-  assert.match(preview, /sites-skeleton-search-placeholder/);
-  assert.match(packageJson, /"react-loading-skeleton": "3\.5\.0"/);
+// The built worker, with ASSETS served from dist/client on disk (404 when missing).
+const env = {
+  ASSETS: {
+    async fetch(request) {
+      const path = normalize(decodeURIComponent(new URL(request.url).pathname));
+      try {
+        return new Response(await readFile(join(clientRoot, path)), { status: 200 });
+      } catch {
+        return new Response("Not found", { status: 404 });
+      }
+    },
+  },
+};
+const ctx = { waitUntil() {}, passThroughOnException() {} };
 
-  const shellIndex = preview.indexOf('className="sites-skeleton-shell"');
-  const statusIndex = preview.indexOf('className="sites-skeleton-status"');
-  assert.ok(shellIndex >= 0 && statusIndex > shellIndex);
-  assert.match(css, /position:\s*fixed/);
-  assert.match(css, /inset:\s*0/);
-  assert.match(css, /opacity:\s*0\.52/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.doesNotMatch(css, /#020617|canvas|pets|progress/i);
-  assert.doesNotMatch(
-    preview,
-    /loading-spinner|status-mark|status-progress|canvas|cookie|random/i,
-  );
+/** Renders one path through the worker; redirects are not followed. */
+function get(path) {
+  return worker.fetch(new Request(`https://alborapp.com${path}`, { headers: { accept: "text/html" } }), env, ctx);
+}
 
-  assert.match(page, /export const metadata:\s*Metadata/);
-  assert.match(page, /"codex-preview": "development"/);
-  assert.match(page, /<SkeletonPreview \/>/);
-  assert.match(layout, /title:\s*"Starter Project"/);
-  assert.doesNotMatch(layout, /codex-preview|_sites-preview|themeColor|\bViewport\b/);
-  assert.doesNotMatch(css, /(^|\s)(html|body)\s*\{/m);
+/** Follows one 308 to its location path, then returns the HTML. */
+async function follow(path) {
+  let res = await get(path);
+  if (res.status === 308) res = await get(new URL(res.headers.get("location"), "https://alborapp.com").pathname);
+  return res.text();
+}
 
-  await assert.rejects(
-    access(new URL("public/_sites-preview", templateRoot)),
-  );
+test("ana sayfa ve yasal sayfalar çalışır", async () => {
+  for (const path of ["/", "/tr", "/en", "/privacy/tr", "/terms/en", "/refund/de", "/support/es"]) {
+    assert.equal((await get(path)).status, 200, path);
+  }
+  assert.match(await (await get("/tr")).text(), /Albor/);
+});
+
+const TR = "/tr/stories/1701-basit-bir-kontrol-listesi-kac-hayat-kurtarabilir";
+const EN = "/en/stories/1701-how-many-lives-can-a-simple-checklist-save";
+
+test("hikâye sayfası: açık içerik ve sıra", async () => {
+  const res = await get(TR);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /<h1[^>]*>Basit Bir Kontrol Listesi Kaç Hayat Kurtarabilir\?<\/h1>/);
+  assert.ok(html.includes("The Checklist Manifesto"));
+  assert.ok(html.includes("Atul Gawande"));
+  assert.ok(html.includes("On dokuz maddelik bir liste"));
+  const message = html.indexOf("unutulunca en pahalıya patlayan adımları yazın");
+  const lesson = html.indexOf("Kritik adımları hafızaya bırakmayın, görünür kılın.");
+  const narrative = html.indexOf("ilk kesiden önce ekibin herkesi");
+  assert.ok(message > 0 && lesson > message && narrative > lesson, "mesaj → ders → anlatı");
+  assert.ok(html.includes('href="/tr/topics/health"'));
+  assert.ok(html.includes('href="/tr#download"'));
+});
+
+test("hikâye sayfası: kilitli içerik ve süre yok", async () => {
+  const html = await (await get(TR)).text();
+  assert.ok(!html.includes("Kendi işinizde hangi pahalı"));                              // düşünme sorusu
+  assert.ok(!html.includes("Aynı teslim öncesi hata iki kez"));                          // sohbet kartı
+  assert.ok(!html.includes("Dünya Sağlık Örgütü ekibi, ameliyathanelerde unutulan"));    // 1 dk özet
+  assert.ok(!/\d+\s*(dk|dakika|min)\b/i.test(html));
+});
+
+test("hikâye sayfası: canonical, hreflang, başlık, JSON-LD", async () => {
+  const html = await (await get(EN)).text();
+  assert.ok(html.includes(`<link rel="canonical" href="https://alborapp.com${EN}"`));
+  for (const lang of ["tr", "en", "es", "de", "x-default"]) assert.match(html, new RegExp(`hreflang="${lang}"`, "i"));
+  assert.ok(html.includes(`href="https://alborapp.com${TR}"`));
+  const xDefault = html.match(/<link[^>]+hreflang="x-default"[^>]*>/i)?.[0] ?? "";
+  assert.ok(xDefault.includes(`https://alborapp.com${EN}`));
+  assert.match(html, /<title>How Many Lives Can a Simple Checklist Save\? — The Checklist Manifesto \| Albor<\/title>/);
+  assert.ok(html.includes('"@type":"Article"'));
+  assert.ok(html.includes('"@type":"Book"'));
+});
+
+test("hikâye sayfası: dört dilde açılır", async () => {
+  for (const lang of ["tr", "en", "es", "de"]) {
+    const res = await get(`/${lang}/stories/1701`);
+    assert.equal(res.status, 308, lang);
+    assert.equal((await get(new URL(res.headers.get("location"), "https://alborapp.com").pathname)).status, 200, lang);
+  }
+});
+
+test("hikâye adresi: slug'sız ve yanlış slug 308 ile yönlenir", async () => {
+  for (const path of ["/tr/stories/1701", "/tr/stories/1701-eski-baslik"]) {
+    const res = await get(path);
+    assert.equal(res.status, 308, path);
+    assert.equal(new URL(res.headers.get("location"), "https://alborapp.com").pathname, TR);
+  }
+});
+
+test("hikâye adresi: geçersiz numara, listede olmayan hikâye ve dil 404", async () => {
+  for (const path of ["/tr/stories/abc", "/tr/stories/999999", "/tr/stories/1794", "/fr/stories/1701"]) {
+    assert.equal((await get(path)).status, 404, path);
+  }
 });

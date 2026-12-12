@@ -12,6 +12,7 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 
 const localBindingConfig = {
   main: "./worker/index.ts",
+  assets: { binding: "ASSETS" },
   compatibility_flags: ["nodejs_compat"],
   vars: {
     TURNSTILE_SITE_KEY: "0x4AAAAAAEQz1mZ3QzcG92jj",
