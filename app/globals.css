@@ -1,21 +1,21 @@
 @import "tailwindcss";
 :root {
-  --cream: #fbf8f0;
-  --warm: #f3eedf;
-  --paper: #fffdf8;
-  --wine: #1d4947;
-  --wine-dark: #0c3833;
-  --gold: #d9a24f;
-  --gold-soft: #f6dfa6;
-  --ink: #14211f;
-  --navy: #0c3833;
-  --muted: #5f6f6a;
-  --teal: #2f7f79;
-  --line: rgba(29, 73, 71, 0.16);
+  --cream: #f7f3ec;
+  --warm: #ede7dd;
+  --paper: #fffdf9;
+  --wine: #1f5f5b;
+  --wine-dark: #1b4b48;
+  --on-dark: #f5f1e8;
+  --on-dark-soft: rgba(245, 241, 232, 0.78);
+  --ink: #24211e;
+  --navy: #1b4b48;
+  --muted: #6b625a;
+  --teal: #1f5f5b;
+  --line: #e6ded3;
   --shadow: 0 28px 70px rgba(12, 56, 51, 0.16);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 128px; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--font-sans), sans-serif; -webkit-font-smoothing: antialiased; }
 body, button, a { font-family: var(--font-sans), sans-serif; }
 a { color: inherit; text-decoration: none; }
@@ -27,7 +27,7 @@ p { line-height: 1.72; }
 .button { min-height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 18px; border-radius: 999px; padding: 0 26px; background: var(--wine); color: #fff; font-weight: 600; font-size: 15px; box-shadow: 0 12px 25px rgba(29,73,71,.2); transition: transform .25s ease, background .25s ease; }
 .button:hover { transform: translateY(-2px); background: var(--wine-dark); }
 .button span { font-size: 18px; }
-h1 em, h2 em { color: var(--wine); font-style: italic; font-weight: 500; }
+h1 em, h2 em { color: var(--wine); font-style: normal; font-weight: 500; }
 .store-badges { display: flex; gap: 9px; margin-top: 24px; }
 .store-badge { min-width: 142px; height: 48px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); padding: 0 14px; border-radius: 12px; background: rgba(255,255,255,.52); color: #2b3d3a; }
 .store-badge:disabled { cursor: not-allowed; opacity: .72; }
@@ -37,7 +37,7 @@ h1 em, h2 em { color: var(--wine); font-style: italic; font-weight: 500; }
 .store-icon { width: 22px; height: 22px; flex: 0 0 22px; display: block; }
 .store-icon-apple { color: var(--ink); }
 h2 { font: 600 clamp(43px, 4.7vw, 66px)/1.01 var(--font-display), serif; letter-spacing: -.035em; margin: 0; }
-.button-light { background: #fdf3da; color: var(--navy); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+.button-light { background: var(--on-dark); color: var(--navy); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
 .button-light:hover { background: white; color: var(--navy); }
 .button-light .download-arrow { display: inline-block; font-size: 20px; line-height: 1; transform: rotate(-45deg); transform-origin: center; }
 .waitlist-form { width: min(680px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-bottom: 8px; text-align: left; }

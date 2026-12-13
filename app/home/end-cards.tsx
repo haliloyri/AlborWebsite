@@ -22,7 +22,7 @@ export function EndCards({ ui, sample }: { ui: HomeCopy["end"]; sample: Sample }
     const onKey = (event: KeyboardEvent) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); select(); } };
     return (
       <div className={`kc k-${kind} ${active === index ? "on" : ""}`} tabIndex={0} onClick={select} onKeyDown={onKey}>
-        <div className="hd"><i>0{index + 1}</i><b>{name}</b></div>
+        <div className="hd"><b>{name}</b></div>
         <small>{note}</small>
         {body}
       </div>

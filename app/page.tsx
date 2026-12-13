@@ -14,7 +14,6 @@ import { useScrolled } from "./use-scrolled";
 import { WaitlistForm } from "./waitlist-form";
 
 const appScreens = ["onboarding", "home", "story-detail", "library", "progress"] as const;
-const two = (n: number) => String(n).padStart(2, "0");
 const delay = (i: number) => ({ "--i": i }) as CSSProperties;
 
 function Logo() {
@@ -110,14 +109,13 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
             <a href="#cards">{ui.nav.cards}</a><a href="#topics">{ui.nav.topics}</a><a href="#app">{ui.nav.app}</a><a href="#day">{ui.nav.day}</a><a href="#faq">{copy.nav.faq}</a><a className="navcta" href="#download">{ui.nav.cta}</a>
           </nav>
           <LangSelect locale={locale} label={copy.nav.language} onChange={changeLocale} />
-          <a className="btn" href="#download">{ui.nav.cta}</a>
           <button className="menu" type="button" aria-label={copy.nav.menu} aria-expanded={menu} aria-controls="mainnav" onClick={() => setMenu(!menu)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{menu ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
           </button>
         </header>
       </div>
 
-      <HeroStage title={ui.hero.title} lead={ui.hero.lead} slogans={ui.hero.slogans} bubbles={bubbles} primary={ui.hero.primary} secondary={ui.hero.secondary} />
+      <HeroStage title={ui.hero.title} quoted={ui.hero.quoted} lead={ui.hero.lead} slogans={ui.hero.slogans} bubbles={bubbles} primary={ui.hero.primary} secondary={ui.hero.secondary} scroll={ui.hero.scroll} />
 
       <EndCards ui={ui.end} sample={storyAt(endPick)} />
       <Topics locale={locale} copy={topics} head={ui.toc} ui={ui.cat} />
@@ -129,7 +127,7 @@ export default function Home({ initialLocale = siteConfig.defaultLocale }: { ini
             {ui.app.screens.map((screen, index) => (
               <div className="ph rv" style={delay(index)} key={screen.title}>
                 <div className="fr"><img src={screens[appScreens[index]]} alt={screen.alt} loading="lazy" width="1206" height="2622" /></div>
-                <div className="hd"><i>{two(index + 1)}</i><b>{screen.title}</b></div>
+                <div className="hd"><b>{screen.title}</b></div>
                 <span>{screen.body}</span>
               </div>
             ))}

@@ -5,11 +5,13 @@ export const de: HomeLocale = {
     strip: { text: "Albor erscheint bald im App Store und bei Google Play.", link: "Sag mir Bescheid" },
     nav: { topics: "Themen", cards: "Nach der Geschichte", app: "App", day: "Ein Tag mit Albor", cta: "Auf die Liste" },
     hero: {
-      title: "Ideen für den Alltag, erzählt in Geschichten.",
+      quoted: true,
+      title: "Moment, ich erzähl dir ~~eine Zusammenfassung~~ eine Geschichte.",
       lead: "Albor ist eine App mit kurzen Geschichten aus Büchern und wahren Begebenheiten. Jede Geschichte endet mit einer Botschaft und einer Lektion, die du noch am selben Tag ausprobieren kannst.",
       slogans: ["Was bleibt von dieser Geschichte?", "Eine gute Geschichte wirkt nach.", "Gute Gedanken beginnen oft mit: „Das kenne ich.“", "Geschichten, die den Alltag in einem anderen Licht zeigen."],
       primary: "Auf die Frühzugangsliste",
       secondary: "Beispielgeschichten ansehen",
+      scroll: "Scrollen, es geht weiter",
     },
     toc: {
       title: "Zehn Themen, je eine Geschichte",

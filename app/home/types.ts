@@ -8,11 +8,15 @@ export type HomeCopy = {
   hero: {
     /* Sabit başlık ve ürünü anlatan tek cümle. Başlıkta ~~kelime~~ üstü çizili yazılır; sekme başlığına girmez (plainTitle). */
     title: string;
+    /* Başlık Albor'un ağzından söylenen bir cümleyse tırnak içinde yazılır */
+    quoted?: boolean;
     lead: string;
     /* Her açılışta biri rastgele seçilir, başlığın altında durur */
     slogans: string[];
     primary: string;
     secondary: string;
+    /* İlk ekranın altında, sayfanın devam ettiğini söyleyen işaret */
+    scroll: string;
   };
   toc: { title: string; sub: string };
   /* imageAlt içinde {title} hikâye başlığıyla değişir */

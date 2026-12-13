@@ -5,11 +5,13 @@ export const tr: HomeLocale = {
     strip: { text: "Albor yakında App Store ve Google Play’de.", link: "Çıkınca haber ver" },
     nav: { topics: "Konular", cards: "Hikâye sonu", app: "Uygulama", day: "Albor’la bir gün", cta: "Listeye yazıl" },
     hero: {
-      title: "Her gün ~~okuyacak~~ anlatacak bir hikâye.",
+      quoted: true,
+      title: "Dur, sana bir ~~özet~~ hikâye anlatayım.",
       lead: "Albor, kitaplardan ve gerçek olaylardan kısa hikâyeler anlatan bir mobil uygulama. Her hikâye bir mesajla ve o gün deneyebileceğin bir dersle biter.",
       slogans: ["Bu hikâyeden sana ne kalır?", "Aklına takılsın, gününe karışsın.", "Bir hikâyede kendine rastla.", "İçinden “ben de” dedirten hikâyeler."],
       primary: "Erken erişim listesine yazıl",
       secondary: "Örnek hikâyelere bak",
+      scroll: "Kaydır, devamı var",
     },
     toc: {
       title: "On konu, her birinden bir hikâye",
@@ -27,9 +29,9 @@ export const tr: HomeLocale = {
         name: "Sohbette kullan",
         note: "Durumu seç, hazır cümleyi al.",
         contexts: [
-          { tab: "Toplantı", situation: "Bir iş arkadaşın planına yalnızca “idare eder” dedi.", line: "“İdare eder çok şey demek olabilir. Değiştirebilseydin neyi değiştirirdin?”" },
-          { tab: "Aile", situation: "Partnerin akşam yemeğinde sessiz.", line: "“Bugün sessiz görünüyorsun. Aklında bir şey mi var, yoksa yalnızca yorgun musun?”" },
-          { tab: "Kendin", situation: "Bir arkadaşının cevap vermemesi hakkında kafanda bir hikâye kuruyorsun.", line: "“Bir şey varsayıyorum ve doğru olup olmadığını bilmiyorum. Doğrudan sorayım.”" },
+          { tab: "Toplantı", situation: "Bir iş arkadaşın planına yalnızca “idare eder” dedi.", line: "“İdare eder çok şey demek olabilir. Elinde olsa neyi değiştirirdin?”" },
+          { tab: "Aile", situation: "Eşin akşam yemeğinde sessiz.", line: "“Bugün sessizsin. Aklında bir şey mi var, yoksa yorgun musun?”" },
+          { tab: "Kendin", situation: "Arkadaşın cevap vermedi, sen kafanda hikâye kuruyorsun.", line: "“Bir şey varsayıyorum, doğru mu bilmiyorum. Doğrudan sorayım.”" },
         ],
       },
       pocket: { name: "Cebinde tut", note: "Akşam aklında kalacak tek satır.", body: "Bir tahmin fark ettiğinde onu tek bir soruya çevir." },
@@ -72,7 +74,7 @@ export const tr: HomeLocale = {
         lesson: "Cevap çok hızlı geldiyse göndermeden önce bir kez hesapla." },
       { title: "Zor bulmacayı seven çocuk", book: "Mindset",
         summary: "Dweck çocuklara giderek zorlaşan bulmacalar verdi. Bazıları bozulacağına keyiflendi. On yaşındaki bir çocuk ellerini ovuşturup “Zoru severim!” dedi.",
-        message: "Yeteneğin geliştiğine inanan kişi zorlukta bir fırsat görür.",
+        message: "Yeteneğin geliştiğine inanan kişi zorlukta fırsat görür.",
         lesson: "“Yapamıyorum” dediğin yere “henüz” ekle." },
     ] },
     { name: "Felsefe", desc: "İki bin yıldır sorulan soruların gündelik hâli.", stories: [
@@ -106,7 +108,7 @@ export const tr: HomeLocale = {
     { name: "Liderlik", desc: "Ekiplerin başına gelenlerden çıkan dersler.", stories: [
       { title: "Columbia toplantısındaki sessizlik", book: "The Fearless Organization",
         summary: "Fırlatmada bir köpük parçası Columbia mekiğinin kanadına çarptı. Mühendisler daha net görüntü istedi, talep iptal edildi. Kaygısı olan mühendis toplantıda sustu.",
-        message: "Toplantıdaki sessizlik onay anlamına gelmez.",
+        message: "Toplantıdaki sessizlik onay sayılmaz.",
         lesson: "Riskli karardan önce “Sizi en çok ne endişelendiriyor?” diye sor ve ilk konuşana teşekkür et." },
       { title: "Yemek kuyruğunun sonu", book: "Leaders Eat Last",
         summary: "ABD Deniz Piyadeleri’nin yemekhanesinde sıraya önce en kıdemsiz erler girer. Subaylar sona kalır. Bunu emreden bir kural yoktur.",
@@ -131,7 +133,7 @@ export const tr: HomeLocale = {
         message: "Zor zamanda moral de erzak kadar gereklidir.",
         lesson: "Kısıntıya giderken ekibi bir arada tutan küçük alışkanlığı listeden çıkar." },
     ] },
-    { name: "Bilim", desc: "Bir merakın büyük bir buluşa dönüştüğü anlar.", stories: [
+    { name: "Bilim", desc: "Merakın büyük buluşa dönüştüğü anlar.", stories: [
       { title: "Üçüncü sayfada kopan dikkat", book: "The Shallows",
         summary: "Nicholas Carr yıllarca uzun kitaplara rahatça dalmıştı. Sonra birkaç sayfada huzursuzlanıp başka bir şey aramaya başladı. Kendini, kelime denizinde dalgıçken yüzeyde jet ski ile kayan biri gibi anlattı.",
         message: "Kullandığın araç okuma biçimini de değiştirir.",
@@ -165,7 +167,7 @@ export const tr: HomeLocale = {
         message: "Her suçlamanın altında karşılanmamış bir ihtiyaç var.",
         lesson: "“Dağınıksın” demeden önce neye ihtiyacın olduğunu bul ve onu söyle." },
       { title: "Son üç kelime", book: "Never Split the Difference",
-        summary: "Eski FBI rehine müzakerecisi Chris Voss’un en sade tekniği aynalamadır. Karşındakinin söylediği son üç kelimeyi soru tonuyla tekrar edip susarsın. Karşı taraf çoğu zaman kendiliğinden açıklamaya devam eder.",
+        summary: "Eski FBI rehine müzakerecisi Chris Voss’un en sade tekniği aynalamadır. Karşındakinin söylediği son üç kelimeyi soru tonuyla tekrar edip susarsın. Karşındaki çoğu zaman kendiliğinden anlatmayı sürdürür.",
         message: "İnsanlar anlaşıldığını hissedince konuşur.",
         lesson: "Bir sonraki gergin konuşmada cevap vermeden önce son üç kelimeyi tekrar et." },
       { title: "Botanikçiyle akşam yemeği", book: "Dost Kazanma ve İnsanları Etkileme Sanatı",
@@ -194,7 +196,7 @@ export const tr: HomeLocale = {
         lesson: "Cevabı uzakta aramadan önce hangi kısmının zaten elinde olduğuna bak." },
       { title: "Yüzde birlik iyileştirmeler", book: "Atomik Alışkanlıklar",
         summary: "Dave Brailsford 2003’te İngiliz bisiklet takımının başına geçti. Seleleri, lastikleri, sporcuların yastıklarını ve el yıkama biçimini yüzde bir iyileştirmeye çalıştı. Beş yıl sonra takım Pekin’de yol ve pist bisikletindeki altın madalyaların yüzde altmışını aldı.",
-        message: "Küçük iyileşmeler birikince büyük fark yaratır.",
+        message: "Küçük iyileşmeler birikince fark büyür.",
         lesson: "Bugünkü rutininde yüzde bir iyileştirebileceğin tek bir şey seç." },
       { title: "Tuğla duvarlar", book: "Son Ders",
         summary: "Carnegie Mellon profesörü Randy Pausch, ölümcül hastalığını öğrendikten sonra son dersini çocukluk hayallerine ayırdı. Engeller için şunu söyledi: tuğla duvarlar, bir şeyi ne kadar çok istediğimizi göstermemiz için oradadır.",

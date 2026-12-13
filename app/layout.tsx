@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans, Fraunces } from "next/font/google";
+import { Fraunces, Inter, Playfair_Display } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 import { homeLocales, plainTitle } from "./home/data";
 
-const display = Cormorant_Garamond({
+/* Uygulamayla aynı çift: başlıkta Playfair Display, metinde Inter */
+const display = Playfair_Display({
   variable: "--font-display",
   subsets: ["latin", "latin-ext"],
   weight: ["500", "600", "700"],
 });
 
-const sans = DM_Sans({
+const sans = Inter({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
