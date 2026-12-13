@@ -57,12 +57,12 @@ test("hikâye sayfası: açık içerik ve sıra", async () => {
   const res = await get(TR);
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /<h1[^>]*>Basit Bir Kontrol Listesi Kaç Hayat Kurtarabilir\?<\/h1>/);
+  assert.match(html, /<h1[^>]*>Ameliyathanede 19 maddelik kontrol listesi<\/h1>/);
   assert.ok(html.includes("The Checklist Manifesto"));
   assert.ok(html.includes("Atul Gawande"));
   assert.ok(html.includes("On dokuz maddelik bir liste"));
-  const message = html.indexOf("unutulunca en pahalıya patlayan adımları yazın");
-  const lesson = html.indexOf("Kritik adımları hafızaya bırakmayın, görünür kılın.");
+  const message = html.indexOf("unutulunca en pahalıya patlayan adımları yaz");
+  const lesson = html.indexOf("Kritik adımları hafızaya bırakma, görünür kıl.");
   const narrative = html.indexOf("ilk kesiden önce ekibin herkesi");
   assert.ok(message > 0 && lesson > message && narrative > lesson, "mesaj → ders → anlatı");
   assert.ok(html.includes('href="/tr/topics/health"'));
@@ -84,7 +84,7 @@ test("hikâye sayfası: canonical, hreflang, başlık, JSON-LD", async () => {
   assert.ok(html.includes(`href="https://alborapp.com${TR}"`));
   const xDefault = html.match(/<link[^>]+hreflang="x-default"[^>]*>/i)?.[0] ?? "";
   assert.ok(xDefault.includes(`https://alborapp.com${EN}`));
-  assert.match(html, /<title>How Many Lives Can a Simple Checklist Save\? — The Checklist Manifesto \| Albor<\/title>/);
+  assert.match(html, /<title>The 19-item surgical checklist — The Checklist Manifesto \| Albor<\/title>/);
   assert.ok(html.includes('"@type":"Article"'));
   assert.ok(html.includes('"@type":"Book"'));
 });
@@ -217,7 +217,7 @@ test("hikâye sayfası: og:url ve twitter kartı", async () => {
   const og = html.match(/<meta[^>]+property="og:url"[^>]*>/)?.[0] ?? "";
   assert.ok(og.includes(`content="https://alborapp.com${EN}"`), og);
   const tw = html.match(/<meta[^>]+name="twitter:title"[^>]*>/)?.[0] ?? "";
-  assert.ok(tw.includes("How Many Lives Can a Simple Checklist Save?"), tw);
+  assert.ok(tw.includes("The 19-item surgical checklist"), tw);
   assert.match(html, /<meta[^>]+name="twitter:card"[^>]+content="summary_large_image"/);
   const topic = await (await get("/de/topics/health")).text();
   assert.ok(/<meta[^>]+property="og:url"[^>]+content="https:\/\/alborapp\.com\/de\/topics\/health"/.test(topic));
